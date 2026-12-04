@@ -427,6 +427,136 @@ async function generateVideo() {
  
                                                                                                                                                                                                                                                                                                                                                                               return (
                                                                                                                                                                                                                                                                                                                                                                                                   <main style={styles.page}>
+{activeTab === 'home' && (
+  <div style={{
+    background: '#10111a',
+    color: '#ffffff',
+    padding: '20px',
+    borderRadius: '14px',
+    fontFamily: 'Arial, sans-serif'
+  }}>
+
+    <div style={{
+      padding: '25px',
+      background: 'linear-gradient(135deg, #292d40, #171925)',
+      borderRadius: '16px',
+      marginBottom: '22px'
+    }}>
+      <h1 style={{
+        color: '#d6b56d',
+        fontSize: '28px',
+        margin: '0'
+      }}>
+        NIYIGENA STUDIO
+      </h1>
+
+      <p style={{ color: '#c5c8d8' }}>
+        AI Filmmaking Workspace
+      </p>
+
+      <h2>Welcome to Your Film Studio</h2>
+
+      <p style={{ color: '#c5c8d8' }}>
+        Create cinematic stories with AI.
+        Build characters, scenes and professional films.
+      </p>
+
+      <button
+        style={{
+          background: '#d6b56d',
+          color: '#171925',
+          border: 'none',
+          padding: '14px 22px',
+          borderRadius: '9px',
+          fontWeight: 'bold',
+          cursor: 'pointer'
+        }}
+        onClick={() => setActiveTab('project')}
+      >
+        + CREATE NEW FILM
+      </button>
+    </div>
+
+    <h2 style={{ color: '#d6b56d' }}>
+      Continue Your Project
+    </h2>
+
+    <div style={{
+      background: '#202231',
+      padding: '18px',
+      borderRadius: '12px',
+      marginBottom: '22px'
+    }}>
+      <h3>{data.project || 'Untitled Film'}</h3>
+
+      <p style={{ color: '#c5c8d8' }}>
+        Continue working on your cinematic story.
+      </p>
+
+      <button
+        style={styles.button}
+        onClick={() => setActiveTab('project')}
+      >
+        Continue Project
+      </button>
+    </div>
+
+    <h2 style={{ color: '#d6b56d' }}>
+      Your Creative Workspace
+    </h2>
+
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
+      gap: '12px'
+    }}>
+
+      {[
+        { name: 'Project Studio', tab: 'project', icon: '🎬' },
+        { name: 'Characters', tab: 'characters', icon: '👤' },
+        { name: 'Scene Studio', tab: 'scenes', icon: '🎥' },
+        { name: 'AI Studio', tab: 'prompt', icon: '✨' }
+      ].map(item => (
+        <button
+          key={item.tab}
+          onClick={() => setActiveTab(item.tab as Tab)}
+          style={{
+            background: '#292d40',
+            color: '#ffffff',
+            border: '1px solid #555b75',
+            borderRadius: '12px',
+            padding: '20px 10px',
+            cursor: 'pointer',
+            textAlign: 'center'
+          }}
+        >
+          <div style={{ fontSize: '30px' }}>
+            {item.icon}
+          </div>
+          <strong>{item.name}</strong>
+        </button>
+      ))}
+
+    </div>
+
+    <div style={{
+      marginTop: '25px',
+      padding: '18px',
+      background: '#202231',
+      borderRadius: '12px'
+    }}>
+      <h3 style={{ color: '#d6b56d' }}>
+        Niyigena Studio
+      </h3>
+      <p style={{ color: '#c5c8d8' }}>
+        Your vision. Your story. Your cinema.
+      </p>
+    </div>
+
+  </div>
+)} {activeTab !== 'home' && (
+  <>
+
                                                                                                                                                                                                                                                                                                                                                                                                       <header style={styles.header}>
                                                                                                                                                                                                                                                                                                                                                                                                             <h1>NIYIGENA STUDIO</h1>
                                                                                                                                                                                                                                                                                                                                                                                                                   <p>AI Filmmaking Workspace</p>
@@ -678,7 +808,12 @@ async function generateVideo() {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <p>Niyigena Studio</p>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           <p>Creative Film Production Workspace</p>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </footer>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </main>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      );
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </footer>
+  </>
+)}
+</main>
+);
+  }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
