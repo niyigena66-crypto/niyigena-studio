@@ -24,7 +24,7 @@ type Character = {
                             scenes: Scene[];
                             };
 
-                            type Tab = 'project' | 'characters' | 'scenes' | 'prompt';
+                            type Tab = 'home' | 'project' | 'characters' | 'scenes' | 'prompt';
 
                             const STORAGE_KEY = 'niyigena-studio-project';
 
@@ -149,7 +149,7 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                             }
                                                                                                                                                                                                                                                                                                                                                                                                               });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                const [activeTab, setActiveTab] = useState<Tab>('project');
+                                                                                                                                                                                                                                                                                                                                                                                                                const [activeTab, setActiveTab] = useState<Tab>('home');
                                                                                                                                                                                                                                                                                                                                                                                                                   const [generatedPrompt, setGeneratedPrompt] = useState('');
                                                                                                                                                                                                                                                                                                                                                                                                                     const [savedMessage, setSavedMessage] = useState('');
                                                                                                                                                                                                                                                                                                                                                                                           
