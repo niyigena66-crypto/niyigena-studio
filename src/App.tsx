@@ -383,8 +383,49 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       setSavedMessage('Storage is full. Try smaller photos.');
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             alert('Storage is full. Try smaller photos.');
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  }
-                                                                                                                                                                                                                                                                                                                                                                                              return (
+                                                                                                                                                                                                                                                                                                                                                                                                 
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }
+                                                                                                                                                                                                                                                                                                                                                                                             
+async function generateVideo() {
+  if (!generatedPrompt) {
+    alert('Generate an AI prompt first.');
+    return;
+  }
+
+  try {
+    setSavedMessage('Sending prompt to Runway...');
+
+    const response = await fetch('/api/generate-video', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        promptText: generatedPrompt,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Runway request failed.');
+    }
+
+    alert(
+      'Runway accepted the request. Task ID: ' + result.id
+    );
+
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Something went wrong.';
+
+    alert('Video generation error: ' + message);
+  }
+}
+ 
+                                                                                                                                                                                                                                                                                                                                                                              return (
                                                                                                                                                                                                                                                                                                                                                                                                   <main style={styles.page}>
                                                                                                                                                                                                                                                                                                                                                                                                       <header style={styles.header}>
                                                                                                                                                                                                                                                                                                                                                                                                             <h1>NIYIGENA STUDIO</h1>
@@ -616,7 +657,7 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </button>
 <button
   style={styles.button}
-    onClick={() => alert('Video generation will be connected soon.')}
+    onClick={generateVideo}
     >
       Generate Video
       </button>
