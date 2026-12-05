@@ -950,51 +950,212 @@ async function checkExistingVideo() {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     AI Studio
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </button>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               </nav>
-                                                                                                                                                                                                                                                                                                                                                                                                 {activeTab === 'project' && (
-                                                                                                                                                                                                                                                                                                                                                                                                         <section style={styles.section}>
-                                                                                                                                                                                                                                                                                                                                                                                                                 <h2 style={styles.heading}>1. Project Studio</h2>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                         <label style={styles.label}>Project Name</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                 <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                           style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                     value={data.project}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                               onChange={e => updateField('project', e.target.value)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                         placeholder="Enter project name"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 />
+{activeTab === 'project' && (
+  <section style={{
+    background: '#0b0d14',
+    color: '#f5f2e9',
+    padding: '22px',
+    borderRadius: '20px',
+    border: '1px solid #292b35',
+    fontFamily: 'Arial, sans-serif'
+  }}>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         <label style={styles.label}>Main Character</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     value={data.mainCharacter}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               onChange={e =>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           updateField('mainCharacter', e.target.value)
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               placeholder="Main character name"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       />
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '12px',
+      marginBottom: '25px'
+    }}>
+      <div>
+        <p style={{
+          color: '#c5a45b',
+          letterSpacing: '3px',
+          fontSize: '11px',
+          fontWeight: 'bold'
+        }}>
+          NIYIGENA STUDIO
+        </p>
+        <h2 style={{
+          fontSize: '27px',
+          margin: '5px 0'
+        }}>
+          Project Studio
+        </h2>
+        <p style={{ color: '#9295a3', fontSize: '13px' }}>
+          Your creative film production workspace
+        </p>
+      </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               <label style={styles.label}>Story</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       <textarea
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           value={data.story}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     onChange={e => updateField('story', e.target.value)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               placeholder="Write your film story..."
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         rows={6}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 />
+      <div style={{
+        background: '#242333',
+        color: '#e5c477',
+        padding: '10px 15px',
+        borderRadius: '12px',
+        fontSize: '12px'
+      }}>
+        🎬 FILM PROJECT
+      </div>
+    </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         <label style={styles.label}>Visual Style</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <select
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     value={data.style}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               onChange={e => updateField('style', e.target.value)}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         <option>Hollywood Cinematic Realism</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <option>Documentary Realism</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <option>Historical Epic</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       <option>Science Fiction</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <option>Fantasy Cinematic</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           <option>Thriller Cinematic</option>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </select>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         </section>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             )}
+    <div style={{
+      background: 'linear-gradient(135deg, #29263a, #171923)',
+      border: '1px solid #51432c',
+      borderRadius: '17px',
+      padding: '20px',
+      marginBottom: '20px'
+    }}>
+      <p style={{
+        color: '#d7b76b',
+        fontSize: '11px',
+        letterSpacing: '2px',
+        margin: '0 0 10px'
+      }}>
+        YOUR PRODUCTION
+      </p>
+
+      <h2 style={{
+        fontSize: '23px',
+        margin: '0 0 8px'
+      }}>
+        {data.project || 'Untitled Project'}
+      </h2>
+
+      <p style={{
+        color: '#b5b3c1',
+        fontSize: '13px',
+        margin: 0
+      }}>
+        Build your story. Create your world. Make cinema.
+      </p>
+    </div>
+
+    <div style={{
+      background: '#151823',
+      border: '1px solid #2c3040',
+      borderRadius: '15px',
+      padding: '18px',
+      marginBottom: '16px'
+    }}>
+      <h3 style={{ color: '#e5c477', marginTop: 0 }}>
+        01 — Project Information
+      </h3>
+
+      <label style={styles.label}>Project Name</label>
+      <input
+        style={styles.input}
+        value={data.project}
+        onChange={e => updateField('project', e.target.value)}
+        placeholder="Enter your film title"
+      />
+
+      <label style={styles.label}>Main Character</label>
+      <input
+        style={styles.input}
+        value={data.mainCharacter}
+        onChange={e => updateField('mainCharacter', e.target.value)}
+        placeholder="Enter main character name"
+      />
+    </div>
+
+    <div style={{
+      background: '#151823',
+      border: '1px solid #2c3040',
+      borderRadius: '15px',
+      padding: '18px',
+      marginBottom: '16px'
+    }}>
+      <h3 style={{ color: '#e5c477', marginTop: 0 }}>
+        02 — Story Development
+      </h3>
+
+      <p style={{
+        color: '#9295a3',
+        fontSize: '13px',
+        lineHeight: 1.6
+      }}>
+        Write your film story, describe the events, characters and the world of your production.
+      </p>
+
+      <label style={styles.label}>Film Story</label>
+      <textarea
+        style={{
+          ...styles.input,
+          minHeight: '190px',
+          lineHeight: 1.7,
+          resize: 'vertical'
+        }}
+        value={data.story}
+        onChange={e => updateField('story', e.target.value)}
+        placeholder="Start writing your cinematic story here..."
+        rows={8}
+      />
+    </div>
+
+    <div style={{
+      background: '#151823',
+      border: '1px solid #2c3040',
+      borderRadius: '15px',
+      padding: '18px',
+      marginBottom: '20px'
+    }}>
+      <h3 style={{ color: '#e5c477', marginTop: 0 }}>
+        03 — Cinematic Visual Style
+      </h3>
+
+      <p style={{
+        color: '#9295a3',
+        fontSize: '13px'
+      }}>
+        Choose the visual identity of your film.
+      </p>
+
+      <label style={styles.label}>Visual Style</label>
+      <select
+        style={styles.input}
+        value={data.style}
+        onChange={e => updateField('style', e.target.value)}
+      >
+        <option>Hollywood Cinematic Realism</option>
+        <option>Documentary Realism</option>
+        <option>Historical Epic</option>
+        <option>Science Fiction</option>
+        <option>Fantasy Cinematic</option>
+        <option>Thriller Cinematic</option>
+      </select>
+    </div>
+
+    <button
+      style={{
+        ...styles.button,
+        width: '100%',
+        padding: '15px',
+        borderRadius: '12px',
+        background: 'linear-gradient(135deg, #d9b765, #a98236)',
+        color: '#17130b',
+        fontWeight: 'bold',
+        fontSize: '15px'
+      }}
+      onClick={saveProject}
+    >
+      💾 Save Project
+    </button>
+
+    <p style={{
+      color: '#777b8b',
+      fontSize: '11px',
+      textAlign: 'center',
+      marginTop: '18px'
+    }}>
+      NIYIGENA STUDIO · PROFESSIONAL FILM WORKSPACE
+    </p>
+
+  </section>
+)}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+
                                                                                                                                                                                                                                                                                                                                                                                                                                            {activeTab === 'characters' && (
                                                                                                                                                                                                                                                                                                                                                                                                                                                    <section style={styles.section}>
                                                                                                                                                                                                                                                                                                                                                                                                                                                            <h2 style={styles.heading}>2. Character Studio</h2>
