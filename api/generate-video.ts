@@ -61,7 +61,11 @@ export default async function handler(
           error: "Prompt must contain between 1 and 1000 characters."
         });
       }
-
+      
+        
+          
+      
+      
       const runwayResponse = await fetch(
         `${RUNWAY_API}/text_to_video`,
         {
@@ -92,7 +96,16 @@ export default async function handler(
           error: "A valid taskId is required."
         });
       }
-
+           
+      if (taskId !== "00106cd3-045b-4fb6-a9ca-26c0a332af1a") {
+        return res.status(403).json({
+          error: "Task not allowed."
+        });
+            }
+        
+          
+  
+      
       const runwayResponse = await fetch(
         `${RUNWAY_API}/tasks/${encodeURIComponent(taskId)}`,
         {
