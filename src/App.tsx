@@ -454,7 +454,65 @@ async function generateVideo() {
 
     alert('Video generation error: ' + message);
   }
+} 
+async function checkExistingVideo() {
+  const taskId = '00106cd3-045b-4fb6-a9ca-26c0a332af1a';
+
+  try {
+    setSavedMessage('Checking video...');
+
+    const response = await fetch(
+      `/api/generate-video?taskId=${taskId}`
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Video check failed.');
+    }
+
+    alert(JSON.stringify(result, null, 2));
+
+    setSavedMessage('Video status checked.');
+
+  } catch (error) {
+    alert(
+      error instanceof Error
+        ? error.message
+        : 'Something went wrong.'
+    );
+  }
 }
+
+
+  
+
+  
+    
+
+  
+    
+    
+
+    
+
+    
+      
+    
+
+    
+
+    
+
+  
+  
+      
+      
+        
+  
+  
+
+
  
                                                                                                                                                                                                                                                                                                                                                                               return (
                                                                                                                                                                                                                                                                                                                                                                                                   <main style={styles.page}>
