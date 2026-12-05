@@ -548,137 +548,374 @@ async function checkExistingVideo() {
  
                                                                                                                                                                                                                                                                                                                                                                               return (
                                                                                                                                                                                                                                                                                                                                                                                                   <main style={styles.page}>
+
 {activeTab === 'home' && (
   <div style={{
-    background: '#10111a',
+    minHeight: '100vh',
+    background: '#090b10',
     color: '#ffffff',
-    padding: '20px',
-    borderRadius: '14px',
-    fontFamily: 'Arial, sans-serif'
+    fontFamily: 'Arial, sans-serif',
+    padding: '18px',
+    boxSizing: 'border-box'
   }}>
 
+    {/* TOP BAR */}
     <div style={{
-      padding: '25px',
-      background: 'linear-gradient(135deg, #292d40, #171925)',
-      borderRadius: '16px',
-      marginBottom: '22px'
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '14px',
+      marginBottom: '25px'
     }}>
-      <h1 style={{
-        color: '#d6b56d',
-        fontSize: '28px',
-        margin: '0'
+      <div>
+        <h2 style={{
+          margin: 0,
+          color: '#ffffff',
+          letterSpacing: '2px',
+          fontSize: '22px'
+        }}>
+          NIYIGENA <span style={{color: '#d6b56d'}}>GLOBAL</span>
+        </h2>
+        <p style={{
+          margin: '5px 0 0',
+          color: '#9299a8',
+          fontSize: '12px'
+        }}>
+          Entertainment • Creativity • Business
+        </p>
+      </div>
+
+      <div style={{
+        display: 'flex',
+        gap: '10px',
+        alignItems: 'center'
       }}>
-        NIYIGENA STUDIO
+        <span style={{
+          background: '#1b202b',
+          padding: '9px 12px',
+          borderRadius: '20px',
+          color: '#d6b56d',
+          fontSize: '12px'
+        }}>
+          EN / RW
+        </span>
+        <span style={{
+          background: '#1b202b',
+          padding: '9px 12px',
+          borderRadius: '50%',
+          fontSize: '18px'
+        }}>
+          👤
+        </span>
+      </div>
+    </div>
+
+    {/* HERO BANNER */}
+    <section style={{
+      minHeight: '330px',
+      borderRadius: '18px',
+      padding: '28px',
+      boxSizing: 'border-box',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-end',
+      background:
+        'linear-gradient(90deg, rgba(5,7,12,0.98), rgba(5,7,12,0.65), rgba(5,7,12,0.15)), linear-gradient(135deg, #27334c, #151827 55%, #59412e)',
+      border: '1px solid #292d3a',
+      marginBottom: '30px'
+    }}>
+      <span style={{
+        color: '#d6b56d',
+        fontSize: '12px',
+        letterSpacing: '3px',
+        fontWeight: 'bold'
+      }}>
+        WELCOME TO NIYIGENA GLOBAL
+      </span>
+
+      <h1 style={{
+        fontSize: 'clamp(30px, 6vw, 48px)',
+        maxWidth: '600px',
+        margin: '12px 0',
+        lineHeight: 1.1
+      }}>
+        Discover. Create. Experience.
       </h1>
 
-      <p style={{ color: '#c5c8d8' }}>
-        AI Filmmaking Workspace
-      </p>
-
-      <h2>Welcome to Your Film Studio</h2>
-
-      <p style={{ color: '#c5c8d8' }}>
-        Create cinematic stories with AI.
-        Build characters, scenes and professional films.
+      <p style={{
+        color: '#d0d3dc',
+        maxWidth: '460px',
+        lineHeight: 1.6,
+        fontSize: '14px'
+      }}>
+        Your destination for cinema, AI creativity and digital business.
+        Explore new stories and bring your ideas to life.
       </p>
 
       <button
+        onClick={() => setActiveTab('project')}
         style={{
           background: '#d6b56d',
-          color: '#171925',
+          color: '#111111',
           border: 'none',
-          padding: '14px 22px',
-          borderRadius: '9px',
+          borderRadius: '8px',
+          padding: '13px 22px',
+          fontWeight: 'bold',
+          width: 'fit-content',
+          cursor: 'pointer',
+          marginTop: '12px'
+        }}
+      >
+        ENTER CREATIVE STUDIO →
+      </button>
+    </section>
+
+    {/* NAVIGATION CATEGORIES */}
+    <div style={{
+      display: 'flex',
+      gap: '10px',
+      overflowX: 'auto',
+      paddingBottom: '12px',
+      marginBottom: '28px'
+    }}>
+      {['Discover', 'Cinema', 'Creative Studio', 'Business'].map(item => (
+        <span key={item} style={{
+          background: '#1a1e28',
+          border: '1px solid #303542',
+          color: '#e7e8ed',
+          padding: '10px 17px',
+          borderRadius: '22px',
+          whiteSpace: 'nowrap',
+          fontSize: '13px'
+        }}>
+          {item}
+        </span>
+      ))}
+    </div>
+
+    {/* CINEMA */}
+    <section style={{marginBottom: '32px'}}>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '15px'
+      }}>
+        <h2 style={{fontSize: '21px', margin: 0}}>
+          🎬 Cinema
+        </h2>
+        <span style={{
+          color: '#d6b56d',
+          fontSize: '12px'
+        }}>
+          COMING SOON
+        </span>
+      </div>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
+        gap: '13px'
+      }}>
+        {[
+          {name: 'Featured Movies', art: '🎞️', bg: '#29364a'},
+          {name: 'TV Series', art: '📺', bg: '#403047'},
+          {name: 'Documentaries', art: '🌍', bg: '#30443d'},
+          {name: 'African Stories', art: '🎭', bg: '#55402d'}
+        ].map(item => (
+          <div key={item.name} style={{
+            background: item.bg,
+            minHeight: '135px',
+            borderRadius: '12px',
+            padding: '15px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            border: '1px solid #454958'
+          }}>
+            <span style={{fontSize: '35px'}}>{item.art}</span>
+            <strong style={{fontSize: '13px'}}>{item.name}</strong>
+          </div>
+        ))}
+      </div>
+      <p style={{
+        color: '#89909d',
+        fontSize: '12px',
+        lineHeight: 1.5
+      }}>
+        A cinema destination for movies, series and original African stories.
+      </p>
+    </section>
+
+    {/* CREATIVE STUDIO */}
+    <section style={{marginBottom: '32px'}}>
+      <h2 style={{fontSize: '21px', marginBottom: '15px'}}>
+        ✨ Creative Studio
+      </h2>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+        gap: '13px'
+      }}>
+        {[
+          {name: 'Project Studio', icon: '🎬', tab: 'project'},
+          {name: 'Characters', icon: '👤', tab: 'characters'},
+          {name: 'Scene Studio', icon: '🎥', tab: 'scenes'},
+          {name: 'AI Film Studio', icon: '✨', tab: 'prompt'}
+        ].map(item => (
+          <button
+            key={item.name}
+            onClick={() => setActiveTab(item.tab as Tab)}
+            style={{
+              background: '#171b25',
+              border: '1px solid #303746',
+              color: '#ffffff',
+              borderRadius: '12px',
+              padding: '20px 13px',
+              textAlign: 'left',
+              cursor: 'pointer'
+            }}
+          >
+            <div style={{fontSize: '28px', marginBottom: '13px'}}>
+              {item.icon}
+            </div>
+            <strong style={{fontSize: '14px'}}>
+              {item.name}
+            </strong>
+            <p style={{
+              color: '#9299a8',
+              fontSize: '11px',
+              marginBottom: 0
+            }}>
+              Open workspace →
+            </p>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    {/* CONTINUE PROJECT */}
+    <section style={{
+      background: 'linear-gradient(120deg, #252c3b, #171b26)',
+      border: '1px solid #343c4c',
+      borderRadius: '14px',
+      padding: '20px',
+      marginBottom: '32px'
+    }}>
+      <span style={{
+        color: '#d6b56d',
+        fontSize: '11px',
+        letterSpacing: '2px'
+      }}>
+        YOUR WORKSPACE
+      </span>
+
+      <h2 style={{margin: '10px 0'}}>
+        Continue Your Project
+      </h2>
+
+      <p style={{
+        color: '#b0b5c0',
+        fontSize: '13px'
+      }}>
+        {data.project || 'Your film project'}
+      </p>
+
+      <p style={{
+        color: '#9299a8',
+        fontSize: '12px'
+      }}>
+        {data.characters.length} Characters • {data.scenes.length} Scenes
+      </p>
+
+      <button
+        onClick={() => setActiveTab('project')}
+        style={{
+          background: '#d6b56d',
+          color: '#111111',
+          padding: '12px 18px',
+          border: 'none',
+          borderRadius: '7px',
           fontWeight: 'bold',
           cursor: 'pointer'
         }}
-        onClick={() => setActiveTab('project')}
       >
-        + CREATE NEW FILM
+        Continue Project →
       </button>
-    </div>
+    </section>
 
-    <h2 style={{ color: '#d6b56d' }}>
-      Continue Your Project
-    </h2>
+    {/* BUSINESS SERVICES */}
+    <section style={{marginBottom: '35px'}}>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <h2 style={{fontSize: '21px'}}>
+          💼 Business Services
+        </h2>
+        <span style={{
+          color: '#d6b56d',
+          fontSize: '11px'
+        }}>
+          COMING SOON
+        </span>
+      </div>
 
-    <div style={{
-      background: '#202231',
-      padding: '18px',
-      borderRadius: '12px',
-      marginBottom: '22px'
-    }}>
-      <h3>{data.project || 'Untitled Film'}</h3>
-
-      <p style={{ color: '#c5c8d8' }}>
-        Continue working on your cinematic story.
-      </p>
-
-      <button
-        style={styles.button}
-        onClick={() => setActiveTab('project')}
-      >
-        Continue Project
-      </button>
-    </div>
-
-    <h2 style={{ color: '#d6b56d' }}>
-      Your Creative Workspace
-    </h2>
-
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
-      gap: '12px'
-    }}>
-
-      {[
-        { name: 'Project Studio', tab: 'project', icon: '🎬' },
-        { name: 'Characters', tab: 'characters', icon: '👤' },
-        { name: 'Scene Studio', tab: 'scenes', icon: '🎥' },
-        { name: 'AI Studio', tab: 'prompt', icon: '✨' }
-      ].map(item => (
-        <button
-          key={item.tab}
-          onClick={() => setActiveTab(item.tab as Tab)}
-          style={{
-            background: '#292d40',
-            color: '#ffffff',
-            border: '1px solid #555b75',
-            borderRadius: '12px',
-            padding: '20px 10px',
-            cursor: 'pointer',
-            textAlign: 'center'
-          }}
-        >
-          <div style={{ fontSize: '30px' }}>
-            {item.icon}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+        gap: '12px'
+      }}>
+        {[
+          ['📢', 'Advertising Studio'],
+          ['📱', 'Social Media Marketing'],
+          ['🎨', 'Business Branding'],
+          ['💬', 'Customer Messages'],
+          ['💳', 'Payment Center']
+        ].map(([icon, name]) => (
+          <div key={name} style={{
+            background: '#171b25',
+            border: '1px solid #303746',
+            borderRadius: '11px',
+            padding: '17px 12px'
+          }}>
+            <div style={{fontSize: '25px', marginBottom: '10px'}}>
+              {icon}
+            </div>
+            <strong style={{fontSize: '12px'}}>{name}</strong>
           </div>
-          <strong>{item.name}</strong>
-        </button>
-      ))}
+        ))}
+      </div>
+    </section>
 
-    </div>
-
-    <div style={{
-      marginTop: '25px',
-      padding: '18px',
-      background: '#202231',
-      borderRadius: '12px'
+    {/* FOOTER */}
+    <footer style={{
+      borderTop: '1px solid #292e39',
+      paddingTop: '20px',
+      textAlign: 'center',
+      color: '#858c9a',
+      fontSize: '12px'
     }}>
-      <h3 style={{ color: '#d6b56d' }}>
-        Niyigena Studio
+      <h3 style={{
+        color: '#d6b56d',
+        letterSpacing: '2px'
+      }}>
+        NIYIGENA GLOBAL
       </h3>
-      <p style={{ color: '#c5c8d8' }}>
-        Your vision. Your story. Your cinema.
-      </p>
-    </div>
+      <p>One Platform. Endless Possibilities.</p>
+      <p>© 2026 NIYIGENA GLOBAL. All rights reserved.</p>
+    </footer>
 
   </div>
-)} {activeTab !== 'home' && (
+)}
+
+{activeTab !== 'home' && (
   <>
 
-                                                                                                                                                                                                                                                                                                                                                                                                      <header style={styles.header}>
+                                                                                                                                                                                                                                                                                                                                                                                                     <header style={styles.header}>
                                                                                                                                                                                                                                                                                                                                                                                                             <h1>NIYIGENA STUDIO</h1>
                                                                                                                                                                                                                                                                                                                                                                                                                   <p>AI Filmmaking Workspace</p>
                                                                                                                                                                                                                                                                                                                                                                                                                         <p>{data.project}</p>
