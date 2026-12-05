@@ -25,11 +25,18 @@ export default async function handler(
 ) {
   const origin = req.headers.origin;
 
-  if (origin !== APP_ORIGIN) {
-    return res.status(403).json({
-      error: "Request not allowed."
-    });
+  if (
+  (req.method === "POST" && origin !== APP_ORIGIN) ||
+  (req.method === "GET" && origin && origin !== APP_ORIGIN)
+) {
+  return res.status(403).json({
+    error: "Request not allowed."
+  });
   }
+    
+      
+    
+  
 
   const apiKey = process.env.RUNWAY_API_KEY;
 
