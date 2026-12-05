@@ -455,6 +455,8 @@ async function generateVideo() {
     alert('Video generation error: ' + message);
   }
 } 
+const [videoUrl, setVideoUrl] = useState('');
+
 async function checkExistingVideo() {
   const taskId = '00106cd3-045b-4fb6-a9ca-26c0a332af1a';
 
@@ -471,18 +473,48 @@ async function checkExistingVideo() {
       throw new Error(result.error || 'Video check failed.');
     }
 
-    alert(JSON.stringify(result, null, 2));
-
-    setSavedMessage('Video status checked.');
+    if (result.status === 'SUCCEEDED' && result.output?.[0]) {
+      setVideoUrl(result.output[0]);
+      setSavedMessage('Video is ready!');
+    } else {
+      setSavedMessage(`Video status: ${result.status}`);
+    }
 
   } catch (error) {
-    alert(
+    setSavedMessage(
       error instanceof Error
         ? error.message
         : 'Something went wrong.'
     );
   }
 }
+  
+
+
+    
+
+    
+      
+    
+
+    
+
+    
+      
+    
+
+    
+
+    
+
+  
+    
+      
+      
+      
+    
+  
+
 
 
   
@@ -886,6 +918,25 @@ async function checkExistingVideo() {
 >
   Check My Video
 </button>
+{videoUrl && (
+  <div style={{ marginTop: '20px' }}>
+    <h3 style={{ color: '#d6b56d' }}>
+      Your Generated Video
+    </h3>
+
+    <video
+      src={videoUrl}
+      controls
+      playsInline
+      style={{
+        width: '100%',
+        maxWidth: '400px',
+        borderRadius: '12px'
+      }}
+    />
+  </div>
+)}
+
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     {generatedPrompt && (
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               <h3>Your Film Prompt</h3>
