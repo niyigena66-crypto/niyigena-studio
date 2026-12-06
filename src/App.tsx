@@ -295,6 +295,28 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }),
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           }));
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
+const [profileName, setProfileName] = useState(
+  () => localStorage.getItem('niyigena-profile-name') || 'My Profile'
+);
+
+const [profilePhoto, setProfilePhoto] = useState(
+  () => localStorage.getItem('niyigena-profile-photo') || ''
+);
+
+const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+
+useEffect(() => {
+  localStorage.setItem('niyigena-profile-name', profileName);
+}, [profileName]);
+
+useEffect(() => {
+  try {
+    localStorage.setItem('niyigena-profile-photo', profilePhoto);
+  } catch {
+    alert('Profile photo storage is full. Please choose a smaller photo.');
+  }
+}, [profilePhoto]);
+
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 function makePrompt() {
@@ -851,66 +873,639 @@ async function checkExistingVideo() {
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <h2 style={{fontSize: '21px'}}>
-          💼 Business Services
-        </h2>
-        <span style={{
-          color: '#d6b56d',
-          fontSize: '11px'
+
+{activeTab === 'home' && (
+  <div style={{
+    minHeight: '100vh',
+    background: '#080b12',
+    color: '#ffffff',
+    fontFamily: 'Arial, sans-serif',
+    padding: '18px',
+    boxSizing: 'border-box'
+  }}>
+
+    {/* COMPANY HEADER */}
+    <header style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '15px',
+      marginBottom: '22px'
+    }}>
+      <div>
+        <h2 style={{
+          margin: 0,
+          fontSize: '22px',
+          letterSpacing: '1.5px'
         }}>
-          COMING SOON
-        </span>
+          NIYIGENA <span style={{color: '#b7ff00'}}>GLOBAL</span>
+        </h2>
+        <p style={{
+          margin: '5px 0 0',
+          color: '#929aaa',
+          fontSize: '10px',
+          letterSpacing: '2px'
+        }}>
+          COMPANY LIMITED
+        </p>
       </div>
 
       <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px'
+      }}>
+        <span style={{
+          background: '#171e29',
+          color: '#b7ff00',
+          padding: '9px 12px',
+          borderRadius: '20px',
+          fontSize: '11px'
+        }}>
+          EN / RW
+        </span>
+
+        <button
+          onClick={() => setProfileEditorOpen(!profileEditorOpen)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: '#171e29',
+            color: '#ffffff',
+            border: '1px solid #303b4b',
+            borderRadius: '25px',
+            padding: '7px 12px',
+            cursor: 'pointer'
+          }}
+        >
+          {profilePhoto ? (
+            <img src={profilePhoto} alt="Profile" style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              objectFit: 'cover'
+            }} />
+          ) : (
+            <span style={{fontSize: '23px'}}>👤</span>
+          )}
+          <span style={{fontSize: '12px'}}>{profileName}</span>
+        </button>
+      </div>
+    </header>
+
+    {/* PROFILE EDITOR */}
+    {profileEditorOpen && (
+      <section style={{
+        background: '#171e29',
+        border: '1px solid #344153',
+        borderRadius: '13px',
+        padding: '18px',
+        marginBottom: '22px'
+      }}>
+        <h3 style={{marginTop: 0}}>Edit Your Profile</h3>
+
+        <label style={{
+          display: 'block',
+          color: '#b7ff00',
+          fontSize: '12px',
+          marginBottom: '7px'
+        }}>
+          Display Name
+        </label>
+
+        <input
+          value={profileName}
+          onChange={event => setProfileName(event.target.value)}
+          placeholder="Enter your name"
+          style={{
+            width: '100%',
+            padding: '12px',
+            boxSizing: 'border-box',
+            background: '#080b12',
+            color: '#ffffff',
+            border: '1px solid #394456',
+            borderRadius: '7px',
+            marginBottom: '14px'
+          }}
+        />
+
+        <label style={{
+          display: 'block',
+          color: '#b7ff00',
+          fontSize: '12px',
+          marginBottom: '7px'
+        }}>
+          Profile Photo
+        </label>
+
+        <input
+          type="file"
+          accept="image/*"
+          onChange={event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (file.size > 200 * 1024) {
+              alert('Choose a photo smaller than 200 KB.');
+              event.target.value = '';
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+              setProfilePhoto(String(reader.result || ''));
+            };
+            reader.readAsDataURL(file);
+          }}
+          style={{color: '#ffffff', fontSize: '12px'}}
+        />
+
+        <button
+          onClick={() => setProfileEditorOpen(false)}
+          style={{
+            display: 'block',
+            marginTop: '15px',
+            background: '#b7ff00',
+            color: '#10150a',
+            padding: '11px 18px',
+            border: 'none',
+            borderRadius: '7px',
+            fontWeight: 'bold',
+            cursor: 'pointer'
+          }}
+        >
+          SAVE PROFILE
+        </button>
+      </section>
+    )}
+
+    {/* MAIN NAVIGATION */}
+    <nav style={{
+      display: 'flex',
+      gap: '9px',
+      overflowX: 'auto',
+      paddingBottom: '14px',
+      marginBottom: '15px'
+    }}>
+      {[
+        {name: 'Home', id: 'home'},
+        {name: 'Cinema', id: 'cinema'},
+        {name: 'AI Film Studio', id: 'film'},
+        {name: 'Advertising', id: 'advertising'},
+        {name: 'Branding', id: 'branding'},
+        {name: 'Marketing', id: 'marketing'}
+      ].map(item => (
+        <button
+          key={item.id}
+          onClick={() => {
+            if (item.id === 'film') setActiveTab('project');
+            else if (item.id !== 'home') {
+              document.getElementById(item.id)?.scrollIntoView({
+                behavior: 'smooth'
+              });
+            }
+          }}
+          style={{
+            flexShrink: 0,
+            background: item.id === 'home' ? '#b7ff00' : '#171e29',
+            color: item.id === 'home' ? '#10150a' : '#e1e6ef',
+            border: '1px solid #303b4b',
+            borderRadius: '22px',
+            padding: '10px 15px',
+            fontSize: '11px',
+            fontWeight: 'bold',
+            cursor: 'pointer'
+          }}
+        >
+          {item.name}
+        </button>
+      ))}
+    </nav>
+
+    {/* CINEMATIC HERO */}
+    <section style={{
+      minHeight: '350px',
+      borderRadius: '17px',
+      padding: '25px',
+      boxSizing: 'border-box',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-end',
+      background:
+        'linear-gradient(90deg, rgba(3,7,12,0.97), rgba(3,7,12,0.65), rgba(3,7,12,0.12)), linear-gradient(135deg, #334b40, #182c35 50%, #59452e)',
+      border: '1px solid #35483e',
+      marginBottom: '30px'
+    }}>
+      <span style={{
+        color: '#b7ff00',
+        fontSize: '11px',
+        letterSpacing: '3px',
+        fontWeight: 'bold'
+      }}>
+        WELCOME TO NIYIGENA GLOBAL
+      </span>
+
+      <h1 style={{
+        fontSize: 'clamp(32px, 7vw, 51px)',
+        maxWidth: '570px',
+        lineHeight: 1.08,
+        margin: '13px 0'
+      }}>
+        Imagine It. Create It. Grow It.
+      </h1>
+
+      <p style={{
+        color: '#d2d9d5',
+        fontSize: '14px',
+        lineHeight: 1.7,
+        maxWidth: '450px'
+      }}>
+        One creative destination for AI filmmaking,
+        advertising, branding and digital business.
+      </p>
+
+      <button
+        onClick={() => setActiveTab('project')}
+        style={{
+          width: 'fit-content',
+          background: '#b7ff00',
+          color: '#10150a',
+          border: 'none',
+          borderRadius: '7px',
+          padding: '14px 20px',
+          fontWeight: 'bold',
+          cursor: 'pointer'
+        }}
+      >
+        START CREATING →
+      </button>
+    </section>
+
+    {/* CONTINUE PROJECT */}
+    <section style={{marginBottom: '32px'}}>
+      <h2 style={{fontSize: '20px'}}>Continue Your Project</h2>
+
+      <div style={{
+        background: 'linear-gradient(110deg, #25372f, #17212b)',
+        border: '1px solid #394b40',
+        borderRadius: '13px',
+        padding: '20px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '14px'
+      }}>
+        <div>
+          <span style={{
+            color: '#b7ff00',
+            fontSize: '10px',
+            letterSpacing: '2px'
+          }}>
+            RECENT PROJECT
+          </span>
+          <h3 style={{margin: '9px 0'}}>
+            {data.project || 'Your Film Project'}
+          </h3>
+          <p style={{
+            color: '#aab5ae',
+            fontSize: '12px',
+            margin: 0
+          }}>
+            {data.characters.length} Characters • {data.scenes.length} Scenes
+          </p>
+        </div>
+
+        <button
+          onClick={() => setActiveTab('project')}
+          style={{
+            background: '#b7ff00',
+            color: '#10150a',
+            padding: '12px 17px',
+            border: 'none',
+            borderRadius: '7px',
+            fontWeight: 'bold',
+            cursor: 'pointer'
+          }}
+        >
+          CONTINUE →
+        </button>
+      </div>
+    </section>
+
+    {/* CINEMA */}
+    <section id="cinema" style={{marginBottom: '32px'}}>
+      <h2 style={{fontSize: '20px'}}>🎬 Cinema</h2>
+      <p style={{color: '#929aaa', fontSize: '12px'}}>
+        Discover movies, series and African stories.
+      </p>
+
+      <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
         gap: '12px'
       }}>
         {[
-          ['📢', 'Advertising Studio'],
-          ['📱', 'Social Media Marketing'],
-          ['🎨', 'Business Branding'],
-          ['💬', 'Customer Messages'],
-          ['💳', 'Payment Center']
-        ].map(([icon, name]) => (
-          <div key={name} style={{
-            background: '#171b25',
-            border: '1px solid #303746',
-            borderRadius: '11px',
-            padding: '17px 12px'
+          ['🎞️', 'Featured Movies', '#293a43'],
+          ['📺', 'TV Series', '#382e43'],
+          ['🌍', 'Documentaries', '#294239'],
+          ['🎭', 'African Stories', '#49382b']
+        ].map(item => (
+          <div key={item[1]} style={{
+            background: item[2],
+            border: '1px solid #46515a',
+            borderRadius: '12px',
+            minHeight: '125px',
+            padding: '15px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between'
           }}>
-            <div style={{fontSize: '25px', marginBottom: '10px'}}>
-              {icon}
-            </div>
-            <strong style={{fontSize: '12px'}}>{name}</strong>
+            <span style={{fontSize: '31px'}}>{item[0]}</span>
+            <strong style={{fontSize: '12px'}}>{item[1]}</strong>
+            <span style={{color: '#b7ff00', fontSize: '9px'}}>
+              COMING SOON
+            </span>
           </div>
         ))}
       </div>
     </section>
 
+    {/* AI FILM STUDIO */}
+    <section id="film" style={{marginBottom: '32px'}}>
+      <h2 style={{fontSize: '20px'}}>✨ AI Film Studio</h2>
+      <p style={{color: '#929aaa', fontSize: '12px'}}>
+        Your complete filmmaking workspace.
+      </p>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+        gap: '12px'
+      }}>
+        {[
+          {name: 'Project Studio', icon: '🎬', tab: 'project'},
+          {name: 'Characters', icon: '👤', tab: 'characters'},
+          {name: 'Scene Studio', icon: '🎥', tab: 'scenes'},
+          {name: 'AI Video Generator', icon: '✨', tab: 'prompt'}
+        ].map(item => (
+          <button
+            key={item.name}
+            onClick={() => setActiveTab(item.tab as Tab)}
+            style={{
+              background: '#171e29',
+              border: '1px solid #303b4b',
+              borderRadius: '12px',
+              padding: '18px',
+              color: '#ffffff',
+              textAlign: 'left',
+              cursor: 'pointer'
+            }}
+          >
+            <div style={{fontSize: '28px', marginBottom: '12px'}}>
+              {item.icon}
+            </div>
+            <strong style={{fontSize: '13px'}}>{item.name}</strong>
+            <p style={{
+              color: '#b7ff00',
+              fontSize: '10px',
+              marginBottom: 0
+            }}>
+              OPEN STUDIO →
+            </p>
+          </button>
+        ))}
+      </div>
+
+      <div style={{
+        marginTop: '13px',
+        padding: '14px',
+        background: '#111923',
+        border: '1px solid #303b4b',
+        borderRadius: '10px'
+      }}>
+        <strong style={{fontSize: '12px'}}>Video Formats</strong>
+        <div style={{
+          display: 'flex',
+          gap: '10px',
+          flexWrap: 'wrap',
+          marginTop: '10px'
+        }}>
+          <span style={{
+            padding: '9px 12px',
+            background: '#26352b',
+            borderRadius: '7px',
+            color: '#b7ff00',
+            fontSize: '11px'
+          }}>
+            9:16 • Portrait
+          </span>
+          <span style={{
+            padding: '9px 12px',
+            background: '#26352b',
+            borderRadius: '7px',
+            color: '#b7ff00',
+            fontSize: '11px'
+          }}>
+            16:9 • Landscape
+          </span>
+        </div>
+        <p style={{
+          color: '#929aaa',
+          fontSize: '10px',
+          marginBottom: 0
+        }}>
+          Format selection is planned for the video generation workflow.
+        </p>
+      </div>
+    </section>
+
+    {/* BUSINESS STUDIOS */}
+    {[
+      {
+        id: 'advertising',
+        icon: '📢',
+        title: 'Advertising Studio',
+        subtitle: 'Create professional advertisements',
+        services: ['Poster Maker', 'Flyer Designer', 'Video Ads', 'Product Advertising', 'Ad Copy Writer']
+      },
+      {
+        id: 'branding',
+        icon: '🎨',
+        title: 'Branding Studio',
+        subtitle: 'Build a recognizable business identity',
+        services: ['Logo Maker', 'Brand Identity', 'Business Cards', 'Brand Colors', 'Brand Guidelines']
+      },
+      {
+        id: 'marketing',
+        icon: '📱',
+        title: 'Social Marketing',
+        subtitle: 'Grow your audience and business',
+        services: ['Social Media Posts', 'Content Planner', 'Caption Writer', 'Campaign Manager', 'Marketing Analytics']
+      },
+      {
+        id: 'inbox',
+        icon: '💬',
+        title: 'Customer Inbox',
+        subtitle: 'Manage customer communication',
+        services: ['All Messages', 'Customers', 'Conversations', 'Customer Support']
+      },
+      {
+        id: 'payments',
+        icon: '💳',
+        title: 'Payment Center',
+        subtitle: 'Manage business payments',
+        services: ['Payment Overview', 'Transactions', 'Payment Methods', 'Invoices', 'Payment History']
+      }
+    ].map(studio => (
+      <section id={studio.id} key={studio.id} style={{
+        background: '#171e29',
+        border: '1px solid #303b4b',
+        borderRadius: '13px',
+        padding: '17px',
+        marginBottom: '15px'
+      }}>
+        <h2 style={{fontSize: '17px', margin: '0 0 7px'}}>
+          {studio.icon} {studio.title}
+        </h2>
+        <p style={{
+          color: '#929aaa',
+          fontSize: '11px',
+          margin: '0 0 13px'
+        }}>
+          {studio.subtitle}
+        </p>
+
+        <details>
+          <summary style={{
+            background: '#26313c',
+            color: '#b7ff00',
+            padding: '12px',
+            borderRadius: '7px',
+            fontSize: '11px',
+            fontWeight: 'bold',
+            cursor: 'pointer'
+          }}>
+            EXPLORE SERVICES ↓
+          </summary>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
+            gap: '9px',
+            marginTop: '12px'
+          }}>
+            {studio.services.map(service => (
+              <div key={service} style={{
+                background: '#0d131d',
+                border: '1px solid #303b4b',
+                borderRadius: '8px',
+                padding: '12px',
+                fontSize: '11px'
+              }}>
+                {service}
+                <p style={{
+                  color: '#929aaa',
+                  fontSize: '9px',
+                  margin: '7px 0 0'
+                }}>
+                  COMING SOON
+                </p>
+              </div>
+            ))}
+          </div>
+        </details>
+      </section>
+    ))}
+
+    {/* PROFILE SUMMARY */}
+    <section style={{
+      background: '#171e29',
+      border: '1px solid #303b4b',
+      borderRadius: '13px',
+      padding: '18px',
+      marginTop: '28px',
+      marginBottom: '28px'
+    }}>
+      <h2 style={{fontSize: '17px'}}>👤 Account Profile</h2>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '13px'
+      }}>
+        {profilePhoto ? (
+          <img src={profilePhoto} alt="Profile" style={{
+            width: '58px',
+            height: '58px',
+            borderRadius: '50%',
+            objectFit: 'cover'
+          }} />
+        ) : (
+          <div style={{
+            width: '58px',
+            height: '58px',
+            borderRadius: '50%',
+            background: '#303d32',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            fontSize: '28px'
+          }}>
+            👤
+          </div>
+        )}
+        <div>
+          <strong>{profileName}</strong>
+          <p style={{
+            color: '#929aaa',
+            fontSize: '11px',
+            margin: '5px 0'
+          }}>
+            NIYIGENA GLOBAL CO. LTD.
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={() => setProfileEditorOpen(true)}
+        style={{
+          background: '#b7ff00',
+          color: '#10150a',
+          border: 'none',
+          borderRadius: '7px',
+          padding: '11px 16px',
+          fontWeight: 'bold',
+          marginTop: '14px',
+          cursor: 'pointer'
+        }}
+      >
+        EDIT PROFILE
+      </button>
+    </section>
+
     {/* FOOTER */}
     <footer style={{
-      borderTop: '1px solid #292e39',
-      paddingTop: '20px',
+      borderTop: '1px solid #303b4b',
+      paddingTop: '22px',
       textAlign: 'center',
-      color: '#858c9a',
-      fontSize: '12px'
+      color: '#929aaa',
+      fontSize: '11px'
     }}>
       <h3 style={{
-        color: '#d6b56d',
+        color: '#b7ff00',
         letterSpacing: '2px'
       }}>
-        NIYIGENA GLOBAL
+        NIYIGENA GLOBAL CO. LTD.
       </h3>
       <p>One Platform. Endless Possibilities.</p>
-      <p>© 2026 NIYIGENA GLOBAL. All rights reserved.</p>
+      <p>© 2026 NIYIGENA GLOBAL CO. LTD. All rights reserved.</p>
     </footer>
 
   </div>
 )}
+
 
 {activeTab !== 'home' && (
   <>
