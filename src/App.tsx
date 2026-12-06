@@ -1142,7 +1142,8 @@ async function checkExistingVideo() {
     >
       💾 Save Project
     </button>
-
+</section>
+)}
 {activeTab === 'characters' && (
   <section style={{
     ...styles.section,
