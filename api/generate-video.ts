@@ -1,4 +1,3 @@
-
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 type ApiRequest = {
@@ -20,10 +19,18 @@ type ApiResponse = {
 
 type VideoModel = "seedance2_5" | "seedance2_5_flash";
 type VideoQuality = "480p" | "720p" | "1080p" | "4k";
+type VideoFormat = "portrait" | "landscape";
 
 const RUNWAY_API = "https://api.dev.runwayml.com/v1";
 const RUNWAY_VERSION = "2024-11-06";
+
 const APP_ORIGIN = "https://niyigena-studio.vercel.app";
+
+// Old task created before pollToken was introduced.
+// This exception applies ONLY to this exact task ID.
+const LEGACY_TASK_IDS = [
+  "00106cd3-045b-4fb6-a9ca-26c0a332af1a"
+];
 
 const PRICING: Record<
   VideoModel,
@@ -41,11 +48,26 @@ const PRICING: Record<
   }
 };
 
-const RATIOS: Record<VideoQuality, string> = {
-  "480p": "480:854",
-  "720p": "720:1280",
-  "1080p": "1080:1920",
-  "4k": "2160:3840"
+const RATIOS: Record<
+  VideoQuality,
+  Record<VideoFormat, string>
+> = {
+  "480p": {
+    portrait: "480:854",
+    landscape: "854:480"
+  },
+  "720p": {
+    portrait: "720:1280",
+    landscape: "1280:720"
+  },
+  "1080p": {
+    portrait: "1080:1920",
+    landscape: "1920:1080"
+  },
+  "4k": {
+    portrait: "2160:3840",
+    landscape: "3840:2160"
+  }
 };
 
 function createPollToken(taskId: string, secret: string) {
@@ -63,7 +85,13 @@ function verifyPollToken(
   token: string,
   secret: string
 ) {
-  const [expiryText, signature] = token.split(".");
+  const parts = token.split(".");
+
+  if (parts.length !== 2) {
+    return false;
+  }
+
+  const [expiryText, signature] = parts;
   const expiresAt = Number(expiryText);
 
   if (
@@ -120,18 +148,25 @@ export default async function handler(
   };
 
   try {
+    // =====================================
+    // GENERATE VIDEO
+    // =====================================
+
     if (req.method === "POST") {
       const body = req.body as {
         promptText?: string;
         model?: VideoModel;
         quality?: VideoQuality;
         duration?: number;
+        format?: VideoFormat;
       };
 
       const promptText = body?.promptText?.trim();
-      const model = body?.model;
-      const quality = body?.quality;
-      const duration = body?.duration;
+
+      const model = body?.model || "seedance2_5_flash";
+      const quality = body?.quality || "720p";
+      const duration = body?.duration ?? 4;
+      const format = body?.format || "portrait";
 
       if (
         !promptText ||
@@ -152,6 +187,26 @@ export default async function handler(
       }
 
       if (
+        quality !== "480p" &&
+        quality !== "720p" &&
+        quality !== "1080p" &&
+        quality !== "4k"
+      ) {
+        return res.status(400).json({
+          error: "Unsupported video quality."
+        });
+      }
+
+      if (
+        format !== "portrait" &&
+        format !== "landscape"
+      ) {
+        return res.status(400).json({
+          error: "Unsupported video format."
+        });
+      }
+
+      if (
         typeof duration !== "number" ||
         !Number.isInteger(duration) ||
         duration < 4 ||
@@ -162,7 +217,7 @@ export default async function handler(
         });
       }
 
-      const pricing = PRICING[model][quality as VideoQuality];
+      const pricing = PRICING[model][quality];
 
       if (!pricing) {
         return res.status(400).json({
@@ -170,7 +225,7 @@ export default async function handler(
         });
       }
 
-      const ratio = RATIOS[quality as VideoQuality];
+      const ratio = RATIOS[quality][format];
 
       const estimatedCredits = Math.max(
         pricing.minimum,
@@ -203,12 +258,23 @@ export default async function handler(
         });
       }
 
+      const pollToken = createPollToken(result.id, apiKey);
+
       return res.status(200).json({
         ...result,
         estimatedCredits,
-        pollToken: createPollToken(result.id, apiKey)
+        pollToken,
+        pollTokenExpiresIn: 86400,
+        format,
+        quality,
+        model,
+        duration
       });
     }
+
+    // =====================================
+    // CHECK VIDEO STATUS
+    // =====================================
 
     if (req.method === "GET") {
       const taskId = req.query?.taskId;
@@ -223,10 +289,14 @@ export default async function handler(
         });
       }
 
-      if (
-        typeof pollToken !== "string" ||
-        !verifyPollToken(taskId, pollToken, apiKey)
-      ) {
+      const isLegacyTask =
+        LEGACY_TASK_IDS.includes(taskId);
+
+      const hasValidToken =
+        typeof pollToken === "string" &&
+        verifyPollToken(taskId, pollToken, apiKey);
+
+      if (!isLegacyTask && !hasValidToken) {
         return res.status(403).json({
           error: "Invalid or expired video access token."
         });
@@ -245,12 +315,13 @@ export default async function handler(
       return res.status(runwayResponse.status).json(result);
     }
 
-    return res.status(405).json({
-      error: "Method not allowed."
-    });
   } catch {
     return res.status(500).json({
       error: "Could not communicate with Runway."
     });
   }
+
+  return res.status(405).json({
+    error: "Method not allowed."
+  });
 }
