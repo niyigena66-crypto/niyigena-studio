@@ -1379,73 +1379,198 @@ async function checkExistingVideo() {
   </section>
 )}
 
-          {activeTab === 'scenes' && (
-                  <section style={styles.section}>
-                            <h2 style={styles.heading}>3. Scene Studio</h2>
+ 
+{activeTab === 'scenes' && (
+  <section style={{
+    ...styles.section,
+    background: 'linear-gradient(145deg, #111827, #080d18)',
+    border: '1px solid #263449',
+    borderRadius: '20px',
+    padding: '22px',
+    color: '#ffffff',
+  }}>
+    <div style={{ marginBottom: '25px' }}>
+      <p style={{ color: '#d6b56d', letterSpacing: '3px', fontSize: '11px', fontWeight: 'bold' }}>
+        NIYIGENA STUDIO
+      </p>
+      <h2 style={{ color: '#ffffff', fontSize: '27px', margin: '8px 0' }}>
+        Scene Studio
+      </h2>
+      <p style={{ color: '#9ca3af', fontSize: '14px' }}>
+        Design and organize your cinematic scenes.
+      </p>
+    </div>
 
-                                      <button style={styles.button} onClick={addScene}>
-                                                  + Add Scene
-                                                            </button>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: '12px',
+      flexWrap: 'wrap',
+      marginBottom: '22px',
+    }}>
+      <div>
+        <h3 style={{ margin: 0, color: '#d6b56d' }}>Your Film Scenes</h3>
+        <p style={{ color: '#9ca3af', fontSize: '13px' }}>
+          {data.scenes.length} scenes created
+        </p>
+      </div>
+      <button
+        style={{
+          ...styles.button,
+          background: '#d6b56d',
+          color: '#111827',
+          fontWeight: 'bold',
+          borderRadius: '10px',
+          padding: '12px 18px',
+        }}
+        onClick={addScene}
+      >
+        + Add Scene
+      </button>
+    </div>
 
-                                                                      {data.scenes.length === 0 && (
-                                                                                  <p>No scenes added yet.</p>
-                                                                                            )}
+    {data.scenes.length === 0 && (
+      <div style={{
+        border: '1px dashed #475569',
+        borderRadius: '16px',
+        padding: '35px 15px',
+        textAlign: 'center',
+        background: '#111827',
+      }}>
+        <div style={{ fontSize: '35px' }}>🎬</div>
+        <h3 style={{ color: '#ffffff' }}>No Scenes Yet</h3>
+        <p style={{ color: '#9ca3af', fontSize: '14px' }}>
+          Start building your film by adding your first scene.
+        </p>
+      </div>
+    )}
 
-                                                                                                      {data.scenes.map((scene, index) => (
-                                                                                                                  <div key={scene.id} style={styles.card}>
-                                                                                                                                <h3>Scene {index + 1}</h3>                                                                                                <label style={styles.label}>Scene Name</label>
-                                                                                                                                              <input
-                                                                                                                                                              style={styles.input}
-                                                                                                                                                                              value={scene.name}
-                                                                                                                                                                                              onChange={e =>
-                                                                                                                                                                                                                updateScene(scene.id, 'name', e.target.value)
-                                                                                                                                                                                                                                }
-                                                                                                                                                                                                                                              />
+    {data.scenes.map((scene, index) => (
+      <div
+        key={scene.id}
+        style={{
+          background: '#182235',
+          border: '1px solid #34445d',
+          borderRadius: '16px',
+          padding: '18px',
+          marginBottom: '18px',
+        }}
+      >
+        <h3 style={{ color: '#d6b56d' }}>
+          🎥 Scene {index + 1}
+        </h3>
 
-                                                                                                                                                                                                                                                            <label style={styles.label}>Scene Description</label>
-                                                                                                                                                                                                                                                                          <textarea
-                                                                                                                                                                                                                                                                                          style={styles.input}
-                                                                                                                                                                                                                                                                                                          value={scene.description}
-                                                                                                                                                                                                                                                                                                                          onChange={e =>
-                                                                                                                                                                                                                                                                                                                                            updateScene(
-                                                                                                                                                                                                                                                                                                                                                                scene.id,
-                                                                                                                                                                                                                                                                                                                                                                                    'description',
-                                                                                                                                                                                                                                                                                                                                                                                                        e.target.value
-                                                                                                                                                                                                                                                                                                                                                                                                                          )
-                                                                                                                                                                                                                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                          placeholder="Describe what happens in this scene..."
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                          rows={5}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        />
+        <label style={{ ...styles.label, color: '#d6b56d' }}>
+          Scene Name
+        </label>
+        <input
+          style={{
+            ...styles.input,
+            background: '#0b1220',
+            color: '#ffffff',
+            border: '1px solid #475569',
+            borderRadius: '10px',
+            padding: '12px',
+            width: '100%',
+            boxSizing: 'border-box',
+          }}
+          value={scene.name}
+          onChange={e =>
+            updateScene(scene.id, 'name', e.target.value)
+          }
+          placeholder="Enter scene name..."
+        />
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <h4>Characters in this Scene</h4>
+        <label style={{
+          ...styles.label,
+          color: '#d6b56d',
+          marginTop: '18px',
+          display: 'block',
+        }}>
+          Scene Description
+        </label>
+        <textarea
+          style={{
+            ...styles.input,
+            background: '#0b1220',
+            color: '#ffffff',
+            border: '1px solid #475569',
+            borderRadius: '10px',
+            padding: '12px',
+            width: '100%',
+            boxSizing: 'border-box',
+            resize: 'vertical',
+          }}
+          value={scene.description}
+          onChange={e =>
+            updateScene(scene.id, 'description', e.target.value)
+          }
+          placeholder="Describe what happens in this scene..."
+          rows={5}
+        />
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {data.characters.map(character => (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <label
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      key={character.id}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        style={{
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            display: 'block',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                margin: '10px 0',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  }}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        type="checkbox"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            checked={scene.characters.includes(character.id)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onChange={() =>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      toggleSceneCharacter(scene.id, character.id)
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              {' '}{character.name || 'Unnamed Character'}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ))}
+        <div style={{
+          marginTop: '22px',
+          padding: '15px',
+          background: '#0b1220',
+          borderRadius: '12px',
+          border: '1px solid #34445d',
+        }}>
+          <h4 style={{ color: '#d6b56d', marginTop: 0 }}>
+            👥 Characters in This Scene
+          </h4>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          style={styles.danger}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          onClick={() => deleteScene(scene.id)}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          Delete Scene
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ))}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </section>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            )}                                                                                                                                      {activeTab === 'prompt' && (
+          {data.characters.length === 0 && (
+            <p style={{ color: '#9ca3af', fontSize: '13px' }}>
+              Add characters in Character Studio first.
+            </p>
+          )}
+
+          {data.characters.map(character => (
+            <label
+              key={character.id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '10px',
+                margin: '7px 0',
+                background: '#182235',
+                borderRadius: '9px',
+                color: '#e5e7eb',
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={scene.characters.includes(character.id)}
+                onChange={() =>
+                  toggleSceneCharacter(scene.id, character.id)
+                }
+              />
+              {character.name || 'Unnamed Character'}
+            </label>
+          ))}
+        </div>
+
+        <button
+          style={{
+            ...styles.danger,
+            marginTop: '18px',
+            width: '100%',
+            borderRadius: '10px',
+            padding: '12px',
+          }}
+          onClick={() => deleteScene(scene.id)}
+        >
+          🗑 Delete Scene
+        </button>
+      </div>
+    ))}
+  </section>
+)}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   {activeTab === 'prompt' && (
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     <section style={styles.section}>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               <h2 style={styles.heading}>4. AI Studio</h2>
 
