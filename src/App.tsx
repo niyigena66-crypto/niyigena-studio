@@ -1143,89 +1143,241 @@ async function checkExistingVideo() {
       💾 Save Project
     </button>
 
-    <p style={{
-      color: '#777b8b',
-      fontSize: '11px',
-      textAlign: 'center',
-      marginTop: '18px'
-    }}>
-      NIYIGENA STUDIO · PROFESSIONAL FILM WORKSPACE
-    </p>
+{activeTab === 'characters' && (
+  <section style={{
+    ...styles.section,
+    background: '#10121b',
+    color: '#ffffff',
+    padding: '24px',
+    borderRadius: '18px',
+    border: '1px solid #34313a'
+  }}>
 
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '12px',
+      marginBottom: '24px'
+    }}>
+      <div>
+        <p style={{
+          color: '#d6b56d',
+          fontSize: '12px',
+          letterSpacing: '3px',
+          fontWeight: 'bold'
+        }}>
+          NIYIGENA STUDIO
+        </p>
+
+        <h2 style={{
+          color: '#ffffff',
+          fontSize: '28px',
+          margin: '5px 0'
+        }}>
+          Character Studio
+        </h2>
+
+        <p style={{ color: '#a5a5b0', margin: 0 }}>
+          Create and manage your film characters
+        </p>
+      </div>
+
+      <button
+        style={{
+          ...styles.button,
+          background: '#d6b56d',
+          color: '#151515',
+          fontWeight: 'bold',
+          padding: '12px 18px',
+          borderRadius: '10px'
+        }}
+        onClick={addCharacter}
+      >
+        + Add Character
+      </button>
+    </div>
+
+    {data.characters.length === 0 && (
+      <div style={{
+        textAlign: 'center',
+        padding: '45px 15px',
+        background: '#191b27',
+        border: '1px dashed #55505b',
+        borderRadius: '14px'
+      }}>
+        <div style={{ fontSize: '42px' }}>👤</div>
+        <h3 style={{ color: '#ffffff' }}>
+          No Characters Yet
+        </h3>
+        <p style={{ color: '#a5a5b0' }}>
+          Add your first character to start building your film.
+        </p>
+      </div>
+    )}
+
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+      gap: '18px'
+    }}>
+      {data.characters.map((character, index) => (
+        <div
+          key={character.id}
+          style={{
+            background: '#191b27',
+            border: '1px solid #393744',
+            borderRadius: '15px',
+            padding: '18px',
+            minWidth: 0
+          }}
+        >
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '15px'
+          }}>
+            <h3 style={{ color: '#d6b56d', margin: 0 }}>
+              Character {index + 1}
+            </h3>
+            <span style={{ color: '#888899', fontSize: '12px' }}>
+              FILM CAST
+            </span>
+          </div>
+
+          <div style={{
+            width: '100%',
+            height: '190px',
+            background: '#252735',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '18px'
+          }}>
+            {character.photo ? (
+              <img
+                src={character.photo}
+                alt={character.name || 'Character reference'}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+              />
+            ) : (
+              <span style={{ fontSize: '55px' }}>👤</span>
+            )}
+          </div>
+
+          <label style={{
+            ...styles.label,
+            color: '#d6b56d'
+          }}>
+            Character Name
+          </label>
+
+          <input
+            style={{
+              ...styles.input,
+              width: '100%',
+              boxSizing: 'border-box',
+              background: '#252735',
+              color: '#ffffff',
+              border: '1px solid #454554',
+              borderRadius: '8px',
+              padding: '12px'
+            }}
+            value={character.name}
+            onChange={e =>
+              updateCharacter(character.id, 'name', e.target.value)
+            }
+            placeholder="Character name"
+          />
+
+          <label style={{
+            ...styles.label,
+            color: '#d6b56d',
+            marginTop: '15px',
+            display: 'block'
+          }}>
+            Character Description
+          </label>
+
+          <textarea
+            style={{
+              ...styles.input,
+              width: '100%',
+              boxSizing: 'border-box',
+              minHeight: '110px',
+              background: '#252735',
+              color: '#ffffff',
+              border: '1px solid #454554',
+              borderRadius: '8px',
+              padding: '12px'
+            }}
+            value={character.description}
+            onChange={e =>
+              updateCharacter(
+                character.id,
+                'description',
+                e.target.value
+              )
+            }
+            placeholder="Describe this character..."
+            rows={4}
+          />
+
+          <label style={{
+            ...styles.label,
+            color: '#d6b56d',
+            display: 'block',
+            marginTop: '15px'
+          }}>
+            Reference Photo
+          </label>
+
+          <input
+            style={{
+              ...styles.input,
+              width: '100%',
+              boxSizing: 'border-box',
+              color: '#ffffff',
+              background: '#252735',
+              borderRadius: '8px',
+              padding: '10px'
+            }}
+            type="file"
+            accept="image/*"
+            onChange={e =>
+              uploadCharacterPhoto(
+                character.id,
+                e.target.files?.[0]
+              )
+            }
+          />
+
+          <button
+            style={{
+              ...styles.danger,
+              width: '100%',
+              marginTop: '20px',
+              padding: '11px',
+              borderRadius: '8px'
+            }}
+            onClick={() => deleteCharacter(character.id)}
+          >
+            Delete Character
+          </button>
+        </div>
+      ))}
+    </div>
   </section>
 )}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                           {activeTab === 'characters' && (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                   <section style={styles.section}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                           <h2 style={styles.heading}>2. Character Studio</h2>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <button style={styles.button} onClick={addCharacter}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             + Add Character
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     </button>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             {data.characters.length === 0 && (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       <p>No characters added yet.</p>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               )}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       {data.characters.map((character, index) => (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <div key={character.id} style={styles.card}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <h3>Character {index + 1}</h3>
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         <label style={styles.label}>Character Name</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 value={character.name}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               onChange={e =>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               updateCharacter(character.id, 'name', e.target.value)
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           placeholder="Character name"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    <label style={styles.label}>Character Description</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                <textarea
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                              style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            value={character.description}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          onChange={e =>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          updateCharacter(
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            character.id,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'description',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                e.target.value
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                )
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            placeholder="Describe this character..."
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          rows={4}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      />
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  <label style={styles.label}>Reference Photo</label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            style={styles.input}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          type="file"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        accept="image/*"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      onChange={e =>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      uploadCharacterPhoto(
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        character.id,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          e.target.files?.[0]
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          )
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    />
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                {character.photo && (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <img
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              src={character.photo}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              alt={character.name || 'Character reference'}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              style={styles.photo}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        )}
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  style={styles.danger}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onClick={() => deleteCharacter(character.id)}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Delete Character
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ))}
-                                                    </section>
-                                                        )}                                                                                                                                                          
           {activeTab === 'scenes' && (
                   <section style={styles.section}>
                             <h2 style={styles.heading}>3. Scene Studio</h2>
