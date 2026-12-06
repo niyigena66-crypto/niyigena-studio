@@ -702,21 +702,80 @@ async function checkExistingVideo() {
         <input
           type="file"
           accept="image/*"
-          onChange={event => {
+          onChange={async event => {
             const file = event.target.files?.[0];
             if (!file) return;
 
-            if (file.size > 200 * 1024) {
-              alert('Choose a photo smaller than 200 KB.');
-              event.target.value = '';
-              return;
-            }
+         
+try {
+  const image = new Image();
+  const objectUrl = URL.createObjectURL(file);
 
-            const reader = new FileReader();
-            reader.onload = () => {
-              setProfilePhoto(String(reader.result || ''));
-            };
-            reader.readAsDataURL(file);
+  image.src = objectUrl;
+
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('Image could not be loaded.'));
+  });
+
+  URL.revokeObjectURL(objectUrl);
+
+  let width = image.naturalWidth;
+  let height = image.naturalHeight;
+
+  const scale = Math.min(1, 600 / Math.max(width, height));
+  width = Math.round(width * scale);
+  height = Math.round(height * scale);
+
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+
+  if (!context) throw new Error('Image processing failed.');
+
+  let blob: Blob | null = null;
+
+  while (width >= 200 && height >= 200) {
+    canvas.width = width;
+    canvas.height = height;
+
+    context.drawImage(image, 0, 0, width, height);
+
+    for (let quality = 0.85; quality >= 0.35; quality -= 0.1) {
+      blob = await new Promise<Blob | null>(resolve => {
+        canvas.toBlob(resolve, 'image/jpeg', quality);
+      });
+
+      if (blob && blob.size <= 200 * 1024) break;
+    }
+
+    if (blob && blob.size <= 200 * 1024) break;
+
+    width = Math.round(width * 0.8);
+    height = Math.round(height * 0.8);
+  }
+
+  if (!blob || blob.size > 200 * 1024) {
+    throw new Error('Could not reduce this photo enough.');
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    setProfilePhoto(String(reader.result || ''));
+  };
+
+  reader.readAsDataURL(blob);
+
+} catch (error) {
+  alert(
+    error instanceof Error
+      ? error.message
+      : 'Could not process this photo.'
+  );
+}
+ 
+            
+              
           }}
           style={{color: '#ffffff', fontSize: '12px'}}
         />
