@@ -295,6 +295,7 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }),
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           }));
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
+
 const [profileName, setProfileName] = useState(
   () => localStorage.getItem('niyigena-profile-name') || 'My Profile'
 );
@@ -305,10 +306,17 @@ const [profilePhoto, setProfilePhoto] = useState(
 
 const [profileEditorOpen, setProfileEditorOpen] = useState(false);
 
+// VIDEO POLL TOKEN
+const [videoPollToken, setVideoPollToken] = useState(
+  () => localStorage.getItem('niyigena-video-poll-token') || ''
+);
+
+// SAVE PROFILE NAME
 useEffect(() => {
   localStorage.setItem('niyigena-profile-name', profileName);
 }, [profileName]);
 
+// SAVE PROFILE PHOTO
 useEffect(() => {
   try {
     localStorage.setItem('niyigena-profile-photo', profilePhoto);
@@ -317,8 +325,7 @@ useEffect(() => {
   }
 }, [profilePhoto]);
 
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+// GENERATE AI PROMPT
 function makePrompt() {
   const firstScene = data.scenes[0];
 
@@ -333,7 +340,7 @@ function makePrompt() {
     : data.mainCharacter;
 
   const prompt = `
-Create a 5-second vertical cinematic film shot.
+Create a cinematic film shot.
 Project: ${data.project}.
 Character: ${data.mainCharacter}.
 Story: ${data.story}.
@@ -349,6 +356,10 @@ Maintain consistent character appearance.
   setGeneratedPrompt(prompt);
   setActiveTab('prompt');
 }
+
+
+
+  
   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
@@ -439,11 +450,62 @@ Maintain consistent character appearance.
                                                                                                                                                                                                                                                                                                                                                                                                  
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
                                                                                                                                                                                                                                                                                                                                                                                              
+
+// =====================================
+// VIDEO STORAGE AND STATES
+// =====================================
+
+const [videoUrl, setVideoUrl] = useState(
+  () => localStorage.getItem('niyigena-video-url') || ''
+);
+
+const [videoTaskId, setVideoTaskId] = useState(
+  () =>
+    localStorage.getItem('niyigena-video-task-id') ||
+    '00106cd3-045b-4fb6-a9ca-26c0a332af1a'
+);
+
+const [videoStatus, setVideoStatus] = useState<
+  'IDLE' | 'PENDING' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'ERROR'
+>('PENDING');
+
+const [isGenerating, setIsGenerating] = useState(false);
+
+
+// =====================================
+// CHECK VIDEO STATUS
+// =====================================
+
+async function fetchVideoStatus(taskId: string) {
+  const response = await fetch(
+    `/api/generate-video?taskId=${encodeURIComponent(taskId)}`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || 'Video check failed.');
+  }
+
+  return result;
+}
+
+
+// =====================================
+// GENERATE NEW VIDEO
+// =====================================
+
 async function generateVideo() {
   if (!generatedPrompt) {
     alert('Generate an AI prompt first.');
     return;
   }
+
+  if (isGenerating) {
+    return;
+  }
+
+  setIsGenerating(true);
 
   try {
     setSavedMessage('Sending prompt to Runway...');
@@ -464,8 +526,21 @@ async function generateVideo() {
       throw new Error(result.error || 'Runway request failed.');
     }
 
-    alert(
-      'Runway accepted the request. Task ID: ' + result.id
+    if (!result.id) {
+      throw new Error('Runway did not return a Task ID.');
+    }
+
+    // Save new Task ID
+    localStorage.setItem(
+      'niyigena-video-task-id',
+      result.id
+    );
+
+    setVideoTaskId(result.id);
+    setVideoStatus('PENDING');
+
+    setSavedMessage(
+      'Runway accepted your video request. Checking progress...'
     );
 
   } catch (error) {
@@ -474,35 +549,67 @@ async function generateVideo() {
         ? error.message
         : 'Something went wrong.';
 
-    alert('Video generation error: ' + message);
+    setSavedMessage('Video generation error: ' + message);
+
+  } finally {
+    setIsGenerating(false);
   }
-} 
-const [videoUrl, setVideoUrl] = useState('');
+}
+
+
+// =====================================
+// CHECK EXISTING VIDEO MANUALLY
+// =====================================
 
 async function checkExistingVideo() {
-  const taskId = '00106cd3-045b-4fb6-a9ca-26c0a332af1a';
+  const taskId =
+    videoTaskId ||
+    localStorage.getItem('niyigena-video-task-id');
+
+  if (!taskId) {
+    setSavedMessage('No video task found.');
+    return;
+  }
 
   try {
     setSavedMessage('Checking video...');
 
-    const response = await fetch(
-      `/api/generate-video?taskId=${taskId}`
-    );
+    const result = await fetchVideoStatus(taskId);
 
-    const result = await response.json();
+    const status = String(result.status || 'UNKNOWN').toUpperCase();
 
-    if (!response.ok) {
-      throw new Error(result.error || 'Video check failed.');
-    }
+    if (status === 'SUCCEEDED' && result.output?.[0]) {
+      const url = result.output[0];
 
-    if (result.status === 'SUCCEEDED' && result.output?.[0]) {
-      setVideoUrl(result.output[0]);
+      setVideoUrl(url);
+      setVideoStatus('SUCCEEDED');
+
+      localStorage.setItem(
+        'niyigena-video-url',
+        url
+      );
+
       setSavedMessage('Video is ready!');
+
+    } else if (
+      status === 'FAILED' ||
+      status === 'CANCELED'
+    ) {
+      setVideoStatus('FAILED');
+      setSavedMessage('Video generation failed.');
+
+    } else if (status === 'RUNNING') {
+      setVideoStatus('RUNNING');
+      setSavedMessage('Video is being generated...');
+
     } else {
-      setSavedMessage(`Video status: ${result.status}`);
+      setVideoStatus('PENDING');
+      setSavedMessage(`Video status: ${status}`);
     }
 
   } catch (error) {
+    setVideoStatus('ERROR');
+
     setSavedMessage(
       error instanceof Error
         ? error.message
@@ -510,6 +617,99 @@ async function checkExistingVideo() {
     );
   }
 }
+
+
+// =====================================
+// AUTOMATIC VIDEO STATUS CHECKING
+// =====================================
+
+useEffect(() => {
+  if (!videoTaskId) {
+    return;
+  }
+
+  let stopped = false;
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  async function checkVideoAutomatically() {
+    try {
+      const result = await fetchVideoStatus(videoTaskId);
+
+      if (stopped) {
+        return;
+      }
+
+      const status = String(
+        result.status || 'UNKNOWN'
+      ).toUpperCase();
+
+      if (status === 'SUCCEEDED' && result.output?.[0]) {
+        const url = result.output[0];
+
+        setVideoUrl(url);
+        setVideoStatus('SUCCEEDED');
+
+        localStorage.setItem(
+          'niyigena-video-url',
+          url
+        );
+
+        setSavedMessage('Video is ready!');
+
+        return;
+      }
+
+      if (
+        status === 'FAILED' ||
+        status === 'CANCELED'
+      ) {
+        setVideoStatus('FAILED');
+        setSavedMessage('Video generation failed.');
+        return;
+      }
+
+      if (status === 'RUNNING') {
+        setVideoStatus('RUNNING');
+      } else {
+        setVideoStatus('PENDING');
+      }
+
+      setSavedMessage(`Video status: ${status}`);
+
+      // Check again after 5 seconds
+      timer = setTimeout(
+        checkVideoAutomatically,
+        5000
+      );
+
+    } catch (error) {
+      if (stopped) {
+        return;
+      }
+
+      setVideoStatus('ERROR');
+
+      setSavedMessage(
+        error instanceof Error
+          ? error.message
+          : 'Could not check video status.'
+      );
+    }
+  }
+
+  checkVideoAutomatically();
+
+  return () => {
+    stopped = true;
+
+    if (timer) {
+      clearTimeout(timer);
+    }
+  };
+
+}, [videoTaskId]);
+
   
 
 
