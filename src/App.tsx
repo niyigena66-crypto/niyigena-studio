@@ -439,6 +439,8 @@ Maintain consistent character appearance.
                                                                                                                                                                                                                                                                                                                                                                                                  
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
                                                                                                                                                                                                                                                                                                                                                                                              
+
+
 async function generateVideo() {
   if (!generatedPrompt) {
     alert('Generate an AI prompt first.');
@@ -446,6 +448,7 @@ async function generateVideo() {
   }
 
   try {
+    setIsGenerating(true);
     setSavedMessage('Sending prompt to Runway...');
 
     const response = await fetch('/api/generate-video', {
@@ -464,45 +467,113 @@ async function generateVideo() {
       throw new Error(result.error || 'Runway request failed.');
     }
 
-    alert(
-      'Runway accepted the request. Task ID: ' + result.id
-    );
+    if (!result.id || !result.pollToken) {
+      throw new Error('Runway did not return the required task information.');
+    }
+
+    localStorage.setItem('niyigena-video-task-id', result.id);
+    localStorage.setItem('niyigena-video-poll-token', result.pollToken);
+
+    setVideoTaskId(result.id);
+    setVideoPollToken(result.pollToken);
+    setVideoStatus('PENDING');
+
+    setSavedMessage('Runway accepted the video request.');
 
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Something went wrong.';
+    setVideoStatus('ERROR');
+    setSavedMessage(
+      error instanceof Error ? error.message : 'Something went wrong.'
+    );
 
-    alert('Video generation error: ' + message);
+  } finally {
+    setIsGenerating(false);
   }
 } 
-const [videoUrl, setVideoUrl] = useState('');
+
+async function fetchVideoStatus(
+  taskId: string,
+  pollToken: string
+) {
+  const query = new URLSearchParams({ taskId });
+
+  if (pollToken) {
+    query.set('pollToken', pollToken);
+  }
+
+  const response = await fetch(
+    `/api/generate-video?${query.toString()}`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || 'Video check failed.'
+    );
+  }
+
+  return result;
+}
 
 async function checkExistingVideo() {
-  const taskId = '00106cd3-045b-4fb6-a9ca-26c0a332af1a';
+  const taskId =
+    videoTaskId ||
+    localStorage.getItem('niyigena-video-task-id');
+
+  const pollToken =
+    videoPollToken ||
+    localStorage.getItem('niyigena-video-poll-token') ||
+    '';
+
+  if (!taskId) {
+    setSavedMessage('No video task found.');
+    return;
+  }
 
   try {
     setSavedMessage('Checking video...');
 
-    const response = await fetch(
-      `/api/generate-video?taskId=${taskId}`
+    const result = await fetchVideoStatus(
+      taskId,
+      pollToken
     );
+    const status = String(
+      result.status || 'UNKNOWN'
+    ).toUpperCase();
 
-    const result = await response.json();
+    if (status === 'SUCCEEDED' && result.output?.[0]) {
+      const url = result.output[0];
 
-    if (!response.ok) {
-      throw new Error(result.error || 'Video check failed.');
-    }
+      setVideoUrl(url);
+      setVideoStatus('SUCCEEDED');
 
-    if (result.status === 'SUCCEEDED' && result.output?.[0]) {
-      setVideoUrl(result.output[0]);
+      localStorage.setItem(
+        'niyigena-video-url',
+        url
+      );
+
       setSavedMessage('Video is ready!');
+
+    } else if (
+      status === 'FAILED' ||
+      status === 'CANCELED'
+    ) {
+      setVideoStatus('FAILED');
+      setSavedMessage('Video generation failed.');
+
+    } else if (status === 'RUNNING') {
+      setVideoStatus('RUNNING');
+      setSavedMessage('Video is being generated...');
+
     } else {
-      setSavedMessage(`Video status: ${result.status}`);
+      setVideoStatus('PENDING');
+      setSavedMessage(`Video status: ${status}`);
     }
 
   } catch (error) {
+    setVideoStatus('ERROR');
+
     setSavedMessage(
       error instanceof Error
         ? error.message
@@ -511,7 +582,6 @@ async function checkExistingVideo() {
   }
 }
   
-
 
     
 
