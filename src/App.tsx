@@ -476,9 +476,19 @@ const [isGenerating, setIsGenerating] = useState(false);
 // CHECK VIDEO STATUS
 // =====================================
 
-async function fetchVideoStatus(taskId: string) {
+
+async function fetchVideoStatus(
+  taskId: string,
+  pollToken: string
+) {
+  const query = new URLSearchParams({ taskId });
+
+  if (pollToken) {
+    query.set('pollToken', pollToken);
+  }
+
   const response = await fetch(
-    `/api/generate-video?taskId=${encodeURIComponent(taskId)}`
+    `/api/generate-video?${query.toString()}`
   );
 
   const result = await response.json();
@@ -489,6 +499,7 @@ async function fetchVideoStatus(taskId: string) {
 
   return result;
 }
+
 
 
 // =====================================
@@ -535,7 +546,16 @@ async function generateVideo() {
       'niyigena-video-task-id',
       result.id
     );
+if (!result.pollToken) {
+  throw new Error('Runway did not return a Poll Token.');
+}
 
+localStorage.setItem(
+  'niyigena-video-poll-token',
+  result.pollToken
+);
+
+setVideoPollToken(result.pollToken);
     setVideoTaskId(result.id);
     setVideoStatus('PENDING');
 
@@ -574,7 +594,10 @@ async function checkExistingVideo() {
   try {
     setSavedMessage('Checking video...');
 
-    const result = await fetchVideoStatus(taskId);
+const result = await fetchVideoStatus(
+  taskId,
+  videoPollToken
+);
 
     const status = String(result.status || 'UNKNOWN').toUpperCase();
 
@@ -634,7 +657,10 @@ useEffect(() => {
 
   async function checkVideoAutomatically() {
     try {
-      const result = await fetchVideoStatus(videoTaskId);
+      const result = await fetchVideoStatus(
+  videoTaskId,
+  videoPollToken
+);
 
       if (stopped) {
         return;
@@ -708,7 +734,7 @@ useEffect(() => {
     }
   };
 
-}, [videoTaskId]);
+}, [videoTaskId, videoPollToken]);
 
   
 
@@ -2137,16 +2163,19 @@ try {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </button>
 <button
   style={styles.button}
-    onClick={generateVideo}
-    >
-      Generate Video
-      </button> 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button
-  style={styles.button}
   onClick={checkExistingVideo}
 >
   Check My Video
 </button>
+
+<div style={{
+  marginTop: '10px',
+  color: '#d6b56d',
+  fontSize: '14px'
+}}>
+  Video Status: {videoStatus}
+</div>
+
 {videoUrl && (
   <div style={{ marginTop: '20px' }}>
     <h3 style={{ color: '#d6b56d' }}>
@@ -2165,8 +2194,14 @@ try {
     />
   </div>
 )}
+    
+      
+      
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <butt
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {generatedPrompt && (
+
+      
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        {generatedPrompt && (
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               <h3>Your Film Prompt</h3>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <div style={styles.prompt}>
