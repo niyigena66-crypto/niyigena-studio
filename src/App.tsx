@@ -1264,45 +1264,67 @@ try {
   </div>
 )}
 
-
 {activeTab !== 'home' && (
   <>
 
-                                                                                                                                                                                                                                                                                                                                                                                                     <header style={styles.header}>
-                                                                                                                                                                                                                                                                                                                                                                                                            <h1>NIYIGENA STUDIO</h1>
-                                                                                                                                                                                                                                                                                                                                                                                                                  <p>AI Filmmaking Workspace</p>
-                                                                                                                                                                                                                                                                                                                                                                                                                        <p>{data.project}</p>
-                                                                                                                                                                                                                                                                                                                                                                                                                              <button style={styles.button} onClick={saveProject}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                      Save Project
-                                                                                                                                                                                                                                                                                                                                                                                                                                            </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                  {savedMessage && <p>{savedMessage}</p>}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                      </header>
+    <header style={styles.header}>
+      <h1>NIYIGENA STUDIO</h1>
+      <p>AI Filmmaking Workspace</p>
+      <p>{data.project}</p>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                          <nav style={styles.nav}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                        style={styles.secondary}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onClick={() => setActiveTab('project')}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Project
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </button>
+      <button style={styles.button} onClick={saveProject}>
+        Save Project
+      </button>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            style={styles.secondary}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    onClick={() => setActiveTab('characters')}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Characters
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  </button>
+      {savedMessage && <p>{savedMessage}</p>}
+    </header>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                style={styles.secondary}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        onClick={() => setActiveTab('scenes')}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                Scenes
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </button>
+    <nav style={styles.nav}>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    style={styles.secondary}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            onClick={() => setActiveTab('prompt')}>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    AI Studio
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </nav>
+      <button
+        style={styles.secondary}
+        onClick={() => setActiveTab('home')}
+      >
+        🏠 Home
+      </button>
+
+      <button
+        style={styles.secondary}
+        onClick={() => setActiveTab('project')}
+      >
+        Project
+      </button>
+
+      <button
+        style={styles.secondary}
+        onClick={() => setActiveTab('characters')}
+      >
+        Characters
+      </button>
+
+      <button
+        style={styles.secondary}
+        onClick={() => setActiveTab('scenes')}
+      >
+        Scenes
+      </button>
+
+      <button
+        style={styles.secondary}
+        onClick={() => setActiveTab('prompt')}
+      >
+        AI Studio
+      </button>
+
+    </nav>
+
+
+                                                                                                                                                                                                                                                                                                                                                                                                     
+                                                                                                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                                                                
+
+
+
 
 {activeTab === 'project' && (
   <section style={{
