@@ -2037,18 +2037,26 @@ try {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     <button style={styles.button} onClick={makePrompt}>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 Generate AI Prompt
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </button>
+
 <button
   style={styles.button}
-    onClick={generateVideo}
-    >
-      Generate Video
-      </button> 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button
+  onClick={generateVideo}
+  disabled={isGenerating}
+>
+  {isGenerating ? 'Sending to Runway...' : 'Generate Video'}
+</button>
+
+<button
   style={styles.button}
   onClick={checkExistingVideo}
 >
   Check My Video
 </button>
+
+<p style={{ color: '#d6b56d' }}>
+  Video Status: {videoStatus}
+</p>
+
 {videoUrl && (
   <div style={{ marginTop: '20px' }}>
     <h3 style={{ color: '#d6b56d' }}>
@@ -2067,6 +2075,7 @@ try {
     />
   </div>
 )}
+
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     {generatedPrompt && (
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <>
