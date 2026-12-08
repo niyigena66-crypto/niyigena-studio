@@ -149,17 +149,27 @@ type Character = {
                                                                                                                                                                                                                                                                                                                                                                                                             }
                                                                                                                                                                                                                                                                                                                                                                                                               });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                const [activeTab, setActiveTab] = useState<Tab>('home');
-                                                                                                                                                                                                                                                                                                                                                                                                                  const [generatedPrompt, setGeneratedPrompt] = useState('');
-                                                                                                                                                                                                                                                                                                                                                                                                                    const [savedMessage, setSavedMessage] = useState('');
-                                                                                                                                                                                                                                                                                                                                                                                          
-                                                                                                                                                                                                                                                                                                                                                                                                                      useEffect(() => {
-                                                                                                                                                                                                                                                                                                                                                                                                                          try {
-                                                                                                                                                                                                                                                                                                                                                                                                                                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                                                                                                                                                                                                                                                                                                                                                                                                                                    } catch {
-                                                                                                                                                                                                                                                                                                                                                                                                                                          setSavedMessage('Storage is full. Try smaller photos.');
-                                                                                                                                                                                                                                                                                                                                                                                                                                              }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                }, [data]);
+                                                                                                                                                                                                                                                                                                                              
+
+  const [activeTab, setActiveTab] = useState<Tab>('home');
+  const [generatedPrompt, setGeneratedPrompt] = useState('');
+  const [savedMessage, setSavedMessage] = useState('');
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [videoTaskId, setVideoTaskId] = useState('');
+  const [videoPollToken, setVideoPollToken] = useState('');
+  const [videoStatus, setVideoStatus] = useState('IDLE');
+  const [videoUrl, setVideoUrl] = useState(
+    () => localStorage.getItem('niyigena-video-url') || ''
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      setSavedMessage('Storage is full. Try smaller photos.');
+    }
+  }, [data]);
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                   function updateField(
                                                                                                                                                                                                                                                                                                                                                                                                                                                       field: 'project' | 'story' | 'mainCharacter' | 'style',
