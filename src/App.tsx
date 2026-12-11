@@ -664,31 +664,34 @@ async function checkExistingVideo() {
   }}>
 
     {/* COMPANY HEADER */}
-    <header style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      flexWrap: 'wrap',
-      gap: '15px',
-      marginBottom: '22px'
+<header style={{
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '15px',
+  marginBottom: '22px'
+}}>
+  <div>
+    <img
+      src="/niyigena-studio-logo.svg"
+      alt="NIYIGENA STUDIO"
+      style={{
+        display: 'block',
+        width: '220px',
+        maxWidth: '100%',
+        height: 'auto'
+      }}
+    />
+    <p style={{
+      margin: '5px 0 0',
+      color: '#929aaa',
+      fontSize: '10px',
+      letterSpacing: '2px'
     }}>
-      <div>
-        <h2 style={{
-          margin: 0,
-          fontSize: '22px',
-          letterSpacing: '1.5px'
-        }}>
-          NIYIGENA <span style={{color: '#b7ff00'}}>GLOBAL</span>
-        </h2>
-        <p style={{
-          margin: '5px 0 0',
-          color: '#929aaa',
-          fontSize: '10px',
-          letterSpacing: '2px'
-        }}>
-          COMPANY LIMITED
-        </p>
-      </div>
+      COMPANY LIMITED
+    </p>
+  </div>
 
       <div style={{
         display: 'flex',
