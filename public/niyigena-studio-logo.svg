@@ -1,0 +1,54 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 700 260"
+     width="700"
+     height="260">
+
+  <rect
+    width="700"
+    height="260"
+    rx="24"
+    fill="#101a2c"
+  />
+
+  <text
+    x="350"
+    y="105"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="88"
+    font-weight="900"
+    letter-spacing="-5"
+    fill="#b7ff00">NG</text>
+
+  <text
+    x="350"
+    y="160"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="39"
+    font-weight="800"
+    letter-spacing="3"
+    fill="#ffffff">NIYIGENA</text>
+
+  <text
+    x="350"
+    y="201"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="27"
+    font-weight="700"
+    letter-spacing="9"
+    fill="#b7ff00">STUDIO</text>
+
+  <text
+    x="350"
+    y="235"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="13"
+    font-weight="500"
+    letter-spacing="2"
+    fill="#ffffff">IMAGINE IT. CREATE IT. GROW IT.</text>
+
+</svg>
