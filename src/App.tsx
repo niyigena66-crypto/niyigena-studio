@@ -170,16 +170,24 @@ const [authEmail, setAuthEmail] = useState('');
 const [authPassword, setAuthPassword] = useState('');
 const [authMessage, setAuthMessage] = useState('');
 const [authLoading, setAuthLoading] = useState(false);
-
+// PASSWORD RECOVERY STATES
+const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+const [newPassword, setNewPassword] = useState('');
+const [confirmNewPassword, setConfirmNewPassword] = useState('');
 useEffect(() => {
   supabase.auth.getSession().then(({ data }) => {
     setCurrentUser(data.session?.user ?? null);
   });
 
   const { data: { subscription } } =
-    supabase.auth.onAuthStateChange((_event, session) => {
-      setCurrentUser(session?.user ?? null);
-    });
+  supabase.auth.onAuthStateChange((event, session) => {
+    setCurrentUser(session?.user ?? null);
+
+    if (event === 'PASSWORD_RECOVERY') {
+      setIsPasswordRecovery(true);
+      setAuthMessage('Enter your new password.');
+    }
+  });
 
   return () => subscription.unsubscribe();
 }, []);
@@ -445,7 +453,83 @@ async function handleLogin() {
     setAuthLoading(false);
   }
 }
+// SUPABASE FORGOT PASSWORD
+async function handleForgotPassword() {
+  if (!authEmail) {
+    setAuthMessage('Enter your email address first.');
+    return;
+  }
 
+  try {
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      authEmail,
+      {
+        redirectTo: window.location.origin,
+      }
+    );
+
+    if (error) throw error;
+
+    setAuthMessage(
+      'Password reset email sent. Check your inbox.'
+    );
+  } catch (error) {
+    setAuthMessage(
+      error instanceof Error
+        ? error.message
+        : 'Could not send password reset email.'
+    );
+  } finally {
+    setAuthLoading(false);
+  }
+}
+  // SUPABASE UPDATE PASSWORD
+async function handleUpdatePassword() {
+  if (!newPassword || !confirmNewPassword) {
+    setAuthMessage('Enter and confirm your new password.');
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    setAuthMessage('Password must be at least 8 characters.');
+    return;
+  }
+
+  if (newPassword !== confirmNewPassword) {
+    setAuthMessage('Passwords do not match.');
+    return;
+  }
+
+  try {
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (error) throw error;
+
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setIsPasswordRecovery(false);
+    setAuthPassword('');
+    setAuthMessage('Password updated successfully. Please sign in again.');
+
+    await supabase.auth.signOut();
+  } catch (error) {
+    setAuthMessage(
+      error instanceof Error
+        ? error.message
+        : 'Could not update password.'
+    );
+  } finally {
+    setAuthLoading(false);
+  }
+}                                                                                                                                                                                                                                                                                                                                                                            
 // SUPABASE LOGOUT
 async function handleLogout() {
   const { error } = await supabase.auth.signOut();
@@ -688,7 +772,60 @@ async function checkExistingVideo() {
 }
   
 
-    
+  // PASSWORD RECOVERY SCREEN
+if (isPasswordRecovery) {
+  return (
+    <main style={styles.page}>
+      <section
+        style={{
+          maxWidth: '420px',
+          margin: '50px auto',
+          padding: '24px',
+          background: '#171e29',
+          border: '1px solid #303b4b',
+          borderRadius: '14px',
+          color: '#ffffff',
+        }}
+      >
+        <h1>NIYIGENA STUDIO</h1>
+        <h2>Reset Password</h2>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleUpdatePassword();
+          }}
+        >
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder="New password"
+            minLength={8}
+            required
+          />
+
+          <input
+            type="password"
+            value={confirmNewPassword}
+            onChange={(event) =>
+              setConfirmNewPassword(event.target.value)
+            }
+            placeholder="Confirm new password"
+            minLength={8}
+            required
+          />
+
+          <button type="submit" disabled={authLoading}>
+            {authLoading ? 'Please wait...' : 'Update Password'}
+          </button>
+        </form>
+
+        {authMessage && <p>{authMessage}</p>}
+      </section>
+    </main>
+  );
+}  
 
   
   // LOGIN / REGISTER SCREEN
@@ -745,7 +882,15 @@ async function checkExistingVideo() {
                   : 'Create Account'}
             </button>
           </form>
-
+          {authMode === 'login' && (
+  <button
+    type="button"
+    onClick={() => void handleForgotPassword()}
+    disabled={authLoading}
+  >
+    Forgot Password?
+  </button>
+)}
           {authMessage && <p>{authMessage}</p>}
 
           <button
