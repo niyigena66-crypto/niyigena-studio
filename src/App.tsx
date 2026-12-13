@@ -906,6 +906,21 @@ async function checkExistingVideo() {
           )}
           <span style={{fontSize: '12px'}}>{profileName}</span>
         </button>
+
+         <button
+          onClick={handleLogout}
+          style={{
+            background: '#b7ff00',
+            color: '#080b12',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '10px 14px',
+            cursor: 'pointer',
+            fontWeight: 'bold'
+          }}
+        >
+          Log Out
+        </button>
       </div>
     </header>
 
