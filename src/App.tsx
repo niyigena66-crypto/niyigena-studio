@@ -154,33 +154,39 @@ type Character = {
                                                                                                                                                                                                                                                                                                                               
 
   const [activeTab, setActiveTab] = useState<Tab>('home');
-  const [generatedPrompt, setGeneratedPrompt] = useState('');
-  const [savedMessage, setSavedMessage] = useState('');
+const [generatedPrompt, setGeneratedPrompt] = useState('');
+const [savedMessage, setSavedMessage] = useState('');
 
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [videoTaskId, setVideoTaskId] = useState('');
-  const [videoPollToken, setVideoPollToken] = useState('');
-  const [videoStatus, setVideoStatus] = useState('IDLE');
-  const [videoUrl, setVideoUrl] = useState(
-    () => localStorage.getItem('niyigena-video-url') || ''
-  );
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+const [isGenerating, setIsGenerating] = useState(false);
+const [videoTaskId, setVideoTaskId] = useState('');
+const [videoPollToken, setVideoPollToken] = useState('');
+const [videoStatus, setVideoStatus] = useState('IDLE');
+const [videoUrl, setVideoUrl] = useState(
+  () => localStorage.getItem('niyigena-video-url') || ''
+);
+
+// SUPABASE AUTH STATES
+const [currentUser, setCurrentUser] = useState<User | null>(null);
 const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 const [authEmail, setAuthEmail] = useState('');
 const [authPassword, setAuthPassword] = useState('');
 const [authMessage, setAuthMessage] = useState('');
 const [authLoading, setAuthLoading] = useState(false);
+
 // PASSWORD RECOVERY STATES
 const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 const [newPassword, setNewPassword] = useState('');
 const [confirmNewPassword, setConfirmNewPassword] = useState('');
+
+// SUPABASE AUTH SESSION LISTENER
 useEffect(() => {
   supabase.auth.getSession().then(({ data }) => {
     setCurrentUser(data.session?.user ?? null);
   });
 
-  const { data: { subscription } } =
-  supabase.auth.onAuthStateChange((event, session) => {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
     setCurrentUser(session?.user ?? null);
 
     if (event === 'PASSWORD_RECOVERY') {
@@ -191,15 +197,15 @@ useEffect(() => {
 
   return () => subscription.unsubscribe();
 }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      setSavedMessage('Storage is full. Try smaller photos.');
-    }
-  }, [data]);
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                  function updateField(
+// SAVE PROJECT DATA
+useEffect(() => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    setSavedMessage('Storage is full. Try smaller photos.');
+  }
+}, [data]);                                                                                                                                                                                                                                                                                                                                                                                                                                          function updateField(
                                                                                                                                                                                                                                                                                                                                                                                                                                                       field: 'project' | 'story' | 'mainCharacter' | 'style',
                                                                                                                                                                                                                                                                                                                                                                                                                                                           value: string
                                                                                                                                                                                                                                                                                                                                                                                                                                                             ) {
