@@ -1,5 +1,7 @@
-
 import React, { useEffect, useState } from 'react';
+import { supabase } from './lib/supabase';
+import type { User } from '@supabase/supabase-js';
+
 
 type Character = {
   id: number;
@@ -162,7 +164,25 @@ type Character = {
   const [videoUrl, setVideoUrl] = useState(
     () => localStorage.getItem('niyigena-video-url') || ''
   );
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+const [authEmail, setAuthEmail] = useState('');
+const [authPassword, setAuthPassword] = useState('');
+const [authMessage, setAuthMessage] = useState('');
+const [authLoading, setAuthLoading] = useState(false);
 
+useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    setCurrentUser(data.session?.user ?? null);
+  });
+
+  const { data: { subscription } } =
+    supabase.auth.onAuthStateChange((_event, session) => {
+      setCurrentUser(session?.user ?? null);
+    });
+
+  return () => subscription.unsubscribe();
+}, []);
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -364,7 +384,82 @@ Maintain consistent character appearance.
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+ // SUPABASE REGISTER
+async function handleRegister() {
+  if (!authEmail || !authPassword) {
+    setAuthMessage('Enter your email and password.');
+    return;
+  }
+
+  try {
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    const { data, error } = await supabase.auth.signUp({
+      email: authEmail,
+      password: authPassword,
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      setCurrentUser(data.session.user);
+      setAuthMessage('Account created successfully!');
+    } else {
+      setAuthMessage('Check your email to confirm your account.');
+    }
+  } catch (error) {
+    setAuthMessage(
+      error instanceof Error ? error.message : 'Registration failed.'
+    );
+  } finally {
+    setAuthLoading(false);
+  }
+}
+
+// SUPABASE LOGIN
+async function handleLogin() {
+  if (!authEmail || !authPassword) {
+    setAuthMessage('Enter your email and password.');
+    return;
+  }
+
+  try {
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: authEmail,
+      password: authPassword,
+    });
+
+    if (error) throw error;
+
+    setCurrentUser(data.user);
+    setAuthMessage('Login successful!');
+  } catch (error) {
+    setAuthMessage(
+      error instanceof Error ? error.message : 'Login failed.'
+    );
+  } finally {
+    setAuthLoading(false);
+  }
+}
+
+// SUPABASE LOGOUT
+async function handleLogout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    setAuthMessage(error.message);
+    return;
+  }
+
+  setCurrentUser(null);
+  setAuthEmail('');
+  setAuthPassword('');
+  setAuthMessage('You have logged out.');
+}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
@@ -595,7 +690,83 @@ async function checkExistingVideo() {
 
     
 
-    
+  
+  // LOGIN / REGISTER SCREEN
+  if (!currentUser) {
+    return (
+      <main style={styles.page}>
+        <section
+          style={{
+            maxWidth: '420px',
+            margin: '50px auto',
+            padding: '24px',
+            background: '#171e29',
+            border: '1px solid #303b4b',
+            borderRadius: '14px',
+            color: '#ffffff',
+          }}
+        >
+          <h1>NIYIGENA STUDIO</h1>
+
+          <h2>
+            {authMode === 'login' ? 'Sign In' : 'Create Account'}
+          </h2>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void (authMode === 'login'
+                ? handleLogin()
+                : handleRegister());
+            }}
+          >
+            <input
+              type="email"
+              value={authEmail}
+              onChange={(event) => setAuthEmail(event.target.value)}
+              placeholder="Email"
+              required
+            />
+
+            <input
+              type="password"
+              value={authPassword}
+              onChange={(event) => setAuthPassword(event.target.value)}
+              placeholder="Password"
+              minLength={6}
+              required
+            />
+
+            <button type="submit" disabled={authLoading}>
+              {authLoading
+                ? 'Please wait...'
+                : authMode === 'login'
+                  ? 'Sign In'
+                  : 'Create Account'}
+            </button>
+          </form>
+
+          {authMessage && <p>{authMessage}</p>}
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(
+                authMode === 'login' ? 'register' : 'login'
+              );
+              setAuthMessage('');
+            }}
+          >
+            {authMode === 'login'
+              ? 'Create an account'
+              : 'Already have an account? Sign in'}
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  
       
     
 
@@ -611,7 +782,8 @@ async function checkExistingVideo() {
 
   
     
-      
+      return (
+  <main style={styles.page}>
       
       
     
@@ -648,8 +820,8 @@ async function checkExistingVideo() {
 
 
  
-                                                                                                                                                                                                                                                                                                                                                                              return (
-                                                                                                                                                                                                                                                                                                                                                                                                  <main style={styles.page}>
+                                                                                                                                                                                                                                                                                                                                                                              
+                                                                                                                                                                                                                                                                                                                                                                                         
     
 
 
