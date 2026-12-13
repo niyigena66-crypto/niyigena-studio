@@ -492,20 +492,10 @@ async function handleForgotPassword() {
     setAuthLoading(false);
   }
 }
-  // SUPABASE UPDATE PASSWORD
-async function handleUpdatePassword() {
-  if (!newPassword || !confirmNewPassword) {
-    setAuthMessage('Enter and confirm your new password.');
-    return;
-  }
-
-  if (newPassword.length < 8) {
-    setAuthMessage('Password must be at least 8 characters.');
-    return;
-  }
-
-  if (newPassword !== confirmNewPassword) {
-    setAuthMessage('Passwords do not match.');
+  // SUPABASE FORGOT PASSWORD
+async function handleForgotPassword() {
+  if (!authEmail) {
+    setAuthMessage('Enter your email address first.');
     return;
   }
 
@@ -513,29 +503,28 @@ async function handleUpdatePassword() {
     setAuthLoading(true);
     setAuthMessage('');
 
-    const { error } = await supabase.auth.updateUser({
-      password: newPassword,
-    });
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      authEmail,
+      {
+        redirectTo: `${window.location.origin}/`,
+      }
+    );
 
     if (error) throw error;
 
-    setNewPassword('');
-    setConfirmNewPassword('');
-    setIsPasswordRecovery(false);
-    setAuthPassword('');
-    setAuthMessage('Password updated successfully. Please sign in again.');
-
-    await supabase.auth.signOut();
+    setAuthMessage(
+      'Password reset email sent. Check your inbox.'
+    );
   } catch (error) {
     setAuthMessage(
       error instanceof Error
         ? error.message
-        : 'Could not update password.'
+        : 'Could not send password reset email.'
     );
   } finally {
     setAuthLoading(false);
   }
-}                                                                                                                                                                                                                                                                                                                                                                            
+}                                                                                                                                                                                                                                                                                                                                                                           
 // SUPABASE LOGOUT
 async function handleLogout() {
   const { error } = await supabase.auth.signOut();
