@@ -18,7 +18,7 @@ import { styles } from './styles/studioStyles';
 
 import Footer from './components/layout/Footer';
   
-    
+import Header from './components/layout/Header';    
       
         
       
