@@ -9,16 +9,11 @@ import type {
   Tab,
 } from './types/studio';
 
-const STORAGE_KEY = 'niyigena-studio-project';
+import {
+  STORAGE_KEY,
+  initialData,
+} from './features/projects/projectConfig';
 
-const initialData: ProjectData = {
-  project: 'Niyigena Studio Project',
-  story: '',
-  mainCharacter: '',
-  style: 'Hollywood Cinematic Realism',
-  characters: [],
-  scenes: [],
-};
 
 const styles: Record<string, React.CSSProperties> = {
   page: {
