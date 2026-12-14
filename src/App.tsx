@@ -2,45 +2,26 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
+import type {
+  Character,
+  Scene,
+  ProjectData,
+  Tab,
+} from './types/studio';
 
-type Character = {
-  id: number;
-    name: string;
-      description: string;
-        photo: string;
-        };
+const STORAGE_KEY = 'niyigena-studio-project';
 
-        type Scene = {
-          id: number;
-            name: string;
-              description: string;
-                characters: number[];
-                };
+const initialData: ProjectData = {
+  project: 'Niyigena Studio Project',
+  story: '',
+  mainCharacter: '',
+  style: 'Hollywood Cinematic Realism',
+  characters: [],
+  scenes: [],
+};
 
-                type ProjectData = {
-                  project: string;
-                    story: string;
-                      mainCharacter: string;
-                        style: string;
-                          characters: Character[];
-                            scenes: Scene[];
-                            };
-
-                            type Tab = 'home' | 'project' | 'characters' | 'scenes' | 'prompt';
-
-                            const STORAGE_KEY = 'niyigena-studio-project';
-
-                            const initialData: ProjectData = {
-                              project: 'Niyigena Studio Project',
-                                story: '',
-                                  mainCharacter: '',
-                                    style: 'Hollywood Cinematic Realism',
-                                      characters: [],
-                                        scenes: [],
-                                        };
-
-                                        const styles: Record<string, React.CSSProperties> = {
-                                          page: {
+const styles: Record<string, React.CSSProperties> = {
+  page: {
                                               minHeight: '100vh',
                                                   background: '#10111a',
                                                       color: '#ffffff',
