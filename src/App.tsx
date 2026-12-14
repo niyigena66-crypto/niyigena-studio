@@ -471,18 +471,24 @@ async function handleForgotPassword() {
     setAuthLoading(true);
     setAuthMessage('');
 
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      authEmail,
-      {
-        redirectTo: `${window.location.origin}/`,
-      }
-    );
+    
+try {
+  setAuthLoading(true);
+  setAuthMessage('');
 
-    if (error) throw error;
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    authEmail,
+    {
+      redirectTo: `${window.location.origin}/?recovery=true`,
+    }
+  );
 
-    setAuthMessage(
-      'Password reset email sent. Check your inbox.'
-    );
+  if (error) throw error;
+
+  setAuthMessage(
+    'Password reset email sent. Check your inbox.'
+  );
+
   } catch (error) {
     setAuthMessage(
       error instanceof Error
