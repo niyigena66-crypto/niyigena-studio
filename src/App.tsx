@@ -178,7 +178,7 @@ const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 const [newPassword, setNewPassword] = useState('');
 const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                     function updateField(
+                                                                                                                                                                                                                                                                                                                                                                                                                                    
 
 // SUPABASE AUTH SESSION LISTENER
 useEffect(() => {
