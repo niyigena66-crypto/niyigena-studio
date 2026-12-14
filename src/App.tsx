@@ -178,10 +178,25 @@ const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 const [newPassword, setNewPassword] = useState('');
 const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
+                                                                                                                                                                                                                                                                                                                                                                                                                                     function updateField(
+
 // SUPABASE AUTH SESSION LISTENER
 useEffect(() => {
-  supabase.auth.getSession().then(({ data }) => {
+  const recoveryRedirect =
+    new URLSearchParams(window.location.search).get('recovery') === 'true';
+
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      setAuthMessage(error.message);
+      return;
+    }
+
     setCurrentUser(data.session?.user ?? null);
+
+    if (recoveryRedirect && data.session) {
+      setIsPasswordRecovery(true);
+      setAuthMessage('Enter your new password.');
+    }
   });
 
   const {
@@ -205,7 +220,7 @@ useEffect(() => {
   } catch {
     setSavedMessage('Storage is full. Try smaller photos.');
   }
-}, [data]);                                                                                                                                                                                                                                                                                                                                                                                                                                          function updateField(
+}, [data]);
                                                                                                                                                                                                                                                                                                                                                                                                                                                       field: 'project' | 'story' | 'mainCharacter' | 'style',
                                                                                                                                                                                                                                                                                                                                                                                                                                                           value: string
                                                                                                                                                                                                                                                                                                                                                                                                                                                             ) {
