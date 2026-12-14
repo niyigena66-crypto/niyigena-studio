@@ -22,9 +22,25 @@ import Header from './components/layout/Header';
       
 import Navigation from './components/layout/Navigation';       
       
-import CinematicHero from './components/layout/CinematicHero';                                                                                                                                                                                                                                                                                                             export default function App() {
+import CinematicHero from './components/layout/CinematicHero';
+
+import ContinueProject from './features/projects/ContinueProject';
+
+
+
+
+
+
+
+
+
+
+
+        export default function App() {
                                                                                                                                                                                                                                                                                                                                                                               const [data, setData] = useState<ProjectData>(() => {
-                                                                                                                                                                                                                                                                                                                                                                                  try {
+
+                                                                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                try {
                                                                                                                                                                                                                                                                                                                                                                                         const saved = localStorage.getItem(STORAGE_KEY);
                                                                                                                                                                                                                                                                                                                                                                                               return saved ? { ...initialData, ...JSON.parse(saved) } : initialData;
                                                                                                                                                                                                                                                                                                                                                                                                   } catch {
@@ -1060,56 +1076,10 @@ try {
     />
 
     {/* CONTINUE PROJECT */}
-    <section style={{marginBottom: '32px'}}>
-      <h2 style={{fontSize: '20px'}}>Continue Your Project</h2>
-
-      <div style={{
-        background: 'linear-gradient(110deg, #25372f, #17212b)',
-        border: '1px solid #394b40',
-        borderRadius: '13px',
-        padding: '20px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '14px'
-      }}>
-        <div>
-          <span style={{
-            color: '#b7ff00',
-            fontSize: '10px',
-            letterSpacing: '2px'
-          }}>
-            RECENT PROJECT
-          </span>
-          <h3 style={{margin: '9px 0'}}>
-            {data.project || 'Your Film Project'}
-          </h3>
-          <p style={{
-            color: '#aab5ae',
-            fontSize: '12px',
-            margin: 0
-          }}>
-            {data.characters.length} Characters • {data.scenes.length} Scenes
-          </p>
-        </div>
-
-        <button
-          onClick={() => setActiveTab('project')}
-          style={{
-            background: '#b7ff00',
-            color: '#10150a',
-            padding: '12px 17px',
-            border: 'none',
-            borderRadius: '7px',
-            fontWeight: 'bold',
-            cursor: 'pointer'
-          }}
-        >
-          CONTINUE →
-        </button>
-      </div>
-    </section>
+    <ContinueProject
+      data={data}
+      onContinue={() => setActiveTab('project')}
+    />
 
     {/* CINEMA */}
     <section id="cinema" style={{marginBottom: '32px'}}>
