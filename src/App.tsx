@@ -221,14 +221,22 @@ useEffect(() => {
     setSavedMessage('Storage is full. Try smaller photos.');
   }
 }, [data]);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                      field: 'project' | 'story' | 'mainCharacter' | 'style',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                          value: string
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            ) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                setData(old => ({
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ...old,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            [field]: value,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }));
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+  function updateField(
+  field: 'project' | 'story' | 'mainCharacter' | 'style',
+  value: string
+) {
+  setData(old => ({
+    ...old,
+    [field]: value,
+  }));
+  }                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     function addCharacter() {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         const newCharacter: Character = {
@@ -475,6 +483,7 @@ async function handleLogin() {
   }
 }
 
+
 // SUPABASE FORGOT PASSWORD
 async function handleForgotPassword() {
   if (!authEmail) {
@@ -486,24 +495,18 @@ async function handleForgotPassword() {
     setAuthLoading(true);
     setAuthMessage('');
 
-    
-try {
-  setAuthLoading(true);
-  setAuthMessage('');
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      authEmail,
+      {
+        redirectTo: `${window.location.origin}/?recovery=true`,
+      }
+    );
 
-  const { error } = await supabase.auth.resetPasswordForEmail(
-    authEmail,
-    {
-      redirectTo: `${window.location.origin}/?recovery=true`,
-    }
-  );
+    if (error) throw error;
 
-  if (error) throw error;
-
-  setAuthMessage(
-    'Password reset email sent. Check your inbox.'
-  );
-
+    setAuthMessage(
+      'Password reset email sent. Check your inbox.'
+    );
   } catch (error) {
     setAuthMessage(
       error instanceof Error
@@ -514,6 +517,8 @@ try {
     setAuthLoading(false);
   }
 }
+
+                                                                                                                                                                                                                                                                                                                                                                              
 
 // SUPABASE UPDATE PASSWORD
 async function handleUpdatePassword() {
