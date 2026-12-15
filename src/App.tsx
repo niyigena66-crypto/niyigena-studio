@@ -772,32 +772,22 @@ if (isPasswordRecovery) {
     {activeTab === 'home' && (
   <>
     <Sidebar
-      active="home"
-      onNavigate={(page) => {
-        if (
-          page === 'home' ||
-          page === 'project' ||
-          page === 'characters' ||
-          page === 'scenes' ||
-          page === 'prompt'
-        ) {
-          setActiveTab(page);
-        }
-      }}
-    />
-
-    <HomeDashboard
-      onNavigate={(page) => {
-        if (
-          page === 'film' ||
-          page === 'ad' ||
-          page === 'marketing' ||
-          page === 'brand'
-        ) {
-          setActiveTab('project');
-        }
-      }}
-    />
+  active="home"
+  onNavigate={(page) => {
+    if (
+      page === 'home' ||
+      page === 'project' ||
+      page === 'characters' ||
+      page === 'scenes' ||
+      page === 'prompt'
+    ) {
+      setActiveTab(page);
+    }
+  }}
+  onLogout={() => {
+    void handleLogout();
+  }}
+/>
 
     {profileEditorOpen && (
       <ProfileEditor
