@@ -1,7 +1,7 @@
-
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 
 type PasswordRecoveryProps = {
+  pageStyle: CSSProperties;
   newPassword: string;
   setNewPassword: (value: string) => void;
   confirmNewPassword: string;
@@ -12,6 +12,7 @@ type PasswordRecoveryProps = {
 };
 
 export default function PasswordRecovery({
+  pageStyle,
   newPassword,
   setNewPassword,
   confirmNewPassword,
@@ -26,12 +27,7 @@ export default function PasswordRecovery({
   };
 
   return (
-    <main style={{
-      background: '#080b12',
-      minHeight: '100vh',
-      padding: '1px 18px',
-      boxSizing: 'border-box',
-    }}>
+    <main style={pageStyle}>
       <section
         style={{
           maxWidth: '420px',
@@ -77,3 +73,4 @@ export default function PasswordRecovery({
     </main>
   );
 }
+
