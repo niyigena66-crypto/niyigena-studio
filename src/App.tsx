@@ -36,6 +36,14 @@ import ProfileSummary from './features/profile/ProfileSummary';
 
 import ProfileEditor from './features/profile/ProfileEditor';
 
+import PasswordRecovery from './features/auth/PasswordRecovery';
+
+
+
+
+
+
+
         export default function App() {
                                                                                                                                                                                                                                                                                                                                                                               const [data, setData] = useState<ProjectData>(() => {
 
@@ -704,60 +712,23 @@ async function checkExistingVideo() {
 }
   
 
-  // PASSWORD RECOVERY SCREEN
+// PASSWORD RECOVERY SCREEN
 if (isPasswordRecovery) {
   return (
-    <main style={styles.page}>
-      <section
-        style={{
-          maxWidth: '420px',
-          margin: '50px auto',
-          padding: '24px',
-          background: '#171e29',
-          border: '1px solid #303b4b',
-          borderRadius: '14px',
-          color: '#ffffff',
-        }}
-      >
-        <h1>NIYIGENA STUDIO</h1>
-        <h2>Reset Password</h2>
-
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleUpdatePassword();
-          }}
-        >
-          <input
-            type="password"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            placeholder="New password"
-            minLength={8}
-            required
-          />
-
-          <input
-            type="password"
-            value={confirmNewPassword}
-            onChange={(event) =>
-              setConfirmNewPassword(event.target.value)
-            }
-            placeholder="Confirm new password"
-            minLength={8}
-            required
-          />
-
-          <button type="submit" disabled={authLoading}>
-            {authLoading ? 'Please wait...' : 'Update Password'}
-          </button>
-        </form>
-
-        {authMessage && <p>{authMessage}</p>}
-      </section>
-    </main>
+    <PasswordRecovery
+      pageStyle={styles.page}
+      newPassword={newPassword}
+      setNewPassword={setNewPassword}
+      confirmNewPassword={confirmNewPassword}
+      setConfirmNewPassword={setConfirmNewPassword}
+      authLoading={authLoading}
+      authMessage={authMessage}
+      onUpdatePassword={() => {
+        void handleUpdatePassword();
+      }}
+    />
   );
-}  
+}
 
   
   // LOGIN / REGISTER SCREEN
