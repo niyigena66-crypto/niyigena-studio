@@ -1,4 +1,3 @@
-
 import type { CSSProperties } from 'react';
 
 type WorkspaceHeaderNavigationProps = {
@@ -8,12 +7,7 @@ type WorkspaceHeaderNavigationProps = {
   onNavigate: (
     tab: 'home' | 'project' | 'characters' | 'scenes' | 'prompt'
   ) => void;
-  styles: {
-    header: CSSProperties;
-    button: CSSProperties;
-    nav: CSSProperties;
-    secondary: CSSProperties;
-  };
+  styles: Record<string, CSSProperties>;
 };
 
 export default function WorkspaceHeaderNavigation({
