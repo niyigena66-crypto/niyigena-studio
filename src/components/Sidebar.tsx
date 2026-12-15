@@ -2,11 +2,13 @@
 type SidebarProps = {
   active: string;
   onNavigate: (page: string) => void;
+  onLogout: () => void;
 };
 
 export default function Sidebar({
   active,
   onNavigate,
+  onLogout,
 }: SidebarProps) {
   const menus = [
     {
@@ -86,10 +88,14 @@ export default function Sidebar({
             <span>Credits</span>
             <b>Coming Soon</b>
           </div>
+
           <div className="credits-bar">
             <div className="credits-fill" />
           </div>
-          <p>Creation plans and credits will be available soon.</p>
+
+          <p>
+            Creation plans and credits will be available soon.
+          </p>
         </div>
 
         <div className="profile-row">
@@ -101,6 +107,16 @@ export default function Sidebar({
             <small>Studio Account</small>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="menu-item"
+          onClick={onLogout}
+          style={{ width: '100%', marginTop: '12px' }}
+        >
+          <span className="icon">🚪</span>
+          Logout
+        </button>
       </div>
     </aside>
   );
