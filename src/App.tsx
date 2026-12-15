@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import type { User } from '@supabase/supabase-js';
@@ -17,36 +18,26 @@ import {
 import { styles } from './styles/studioStyles';
 
 import Footer from './components/layout/Footer';
-  
-import Header from './components/layout/Header';    
-      
-import Navigation from './components/layout/Navigation';       
-      
+import Header from './components/layout/Header';
+import Navigation from './components/layout/Navigation';
 import CinematicHero from './components/layout/CinematicHero';
-
 import ContinueProject from './features/projects/ContinueProject';
-
 import Cinema from './features/cinema/Cinema';
-
 import AIFilmStudio from './features/film/AIFilmStudio';
-
 import BusinessStudios from './features/business/BusinessStudios';
-
 import ProfileSummary from './features/profile/ProfileSummary';
-
 import ProfileEditor from './features/profile/ProfileEditor';
-
 import PasswordRecovery from './features/auth/PasswordRecovery';
-
 import LoginRegister from './features/auth/LoginRegister';
-
 import WorkspaceHeaderNavigation from './components/layout/WorkspaceHeaderNavigation';
 
+import Sidebar from './components/Sidebar';
+import HomeDashboard from './components/HomeDashboard';
+import './styles/dashboard.css';
 
+export default function App() {
 
-        export default function App() {
                                                                                                                                                                                                                                                                                                                                                                               const [data, setData] = useState<ProjectData>(() => {
-
                                                                                                                                                                                                                                                                                                                                                                                 
                                                                                                                                                                                                                                                                                                                                                                                 try {
                                                                                                                                                                                                                                                                                                                                                                                         const saved = localStorage.getItem(STORAGE_KEY);
@@ -764,37 +755,8 @@ if (isPasswordRecovery) {
 
   
       
-    
-
-    
-
-    
-      
-    
-
-    
-
-    
-
-  
-    
-      return (
+    return (
   <main style={styles.page}>
-      
-      
-    
-  
-
-
-
-  
-
-  
-    
-
-  
-    
-    
 
     
 
@@ -807,39 +769,36 @@ if (isPasswordRecovery) {
     
 
   
-  
-      
-      
-        
-  
-  
-
-
- 
-                                                                                                                                                                                                                                                                                                                                                                              
-                                                                                                                                                                                                                                                                                                                                                                                         
-    
-
-
-{activeTab === 'home' && (
-  <div style={{
-    minHeight: '100vh',
-    background: '#080b12',
-    color: '#ffffff',
-    fontFamily: 'Arial, sans-serif',
-    padding: '18px',
-    boxSizing: 'border-box'
-  }}>
-
-        {/* COMPANY HEADER */}
-    <Header
-      profilePhoto={profilePhoto}
-      profileName={profileName}
-      onProfileClick={() => setProfileEditorOpen(!profileEditorOpen)}
-      onLogout={handleLogout}
+    {activeTab === 'home' && (
+  <>
+    <Sidebar
+      active="home"
+      onNavigate={(page) => {
+        if (
+          page === 'home' ||
+          page === 'project' ||
+          page === 'characters' ||
+          page === 'scenes' ||
+          page === 'prompt'
+        ) {
+          setActiveTab(page);
+        }
+      }}
     />
 
-        {/* PROFILE EDITOR */}
+    <HomeDashboard
+      onNavigate={(page) => {
+        if (
+          page === 'film' ||
+          page === 'ad' ||
+          page === 'marketing' ||
+          page === 'brand'
+        ) {
+          setActiveTab('project');
+        }
+      }}
+    />
+
     {profileEditorOpen && (
       <ProfileEditor
         profileName={profileName}
@@ -849,44 +808,13 @@ if (isPasswordRecovery) {
       />
     )}
 
-    {/* MAIN NAVIGATION */}
-    <Navigation
-      onFilmStudioClick={() => setActiveTab('project')}
-    />
-
-    {/* CINEMATIC HERO */}
-    <CinematicHero
-      onStartCreating={() => setActiveTab('project')}
-    />
-
-    {/* CONTINUE PROJECT */}
-    <ContinueProject
-      data={data}
-      onContinue={() => setActiveTab('project')}
-    />
-
-        {/* CINEMA */}
     <Cinema />
-
-    {/* AI FILM STUDIO */}
-    <AIFilmStudio
-      setActiveTab={setActiveTab}
-    />
-
-     {/* BUSINESS STUDIOS */}
+    <AIFilmStudio setActiveTab={setActiveTab} />
     <BusinessStudios />
-
-        {/* PROFILE SUMMARY */}
-    <ProfileSummary
-      profilePhoto={profilePhoto}
-      profileName={profileName}
-      onEditProfile={() => setProfileEditorOpen(true)}
-    />
-
     <Footer />
-
-  </div>
+  </>
 )}
+    
 
 {activeTab !== 'home' && (
   <>
