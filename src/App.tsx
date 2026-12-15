@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import type { User } from '@supabase/supabase-js';
@@ -18,14 +17,9 @@ import {
 import { styles } from './styles/studioStyles';
 
 import Footer from './components/layout/Footer';
-import Header from './components/layout/Header';
-import Navigation from './components/layout/Navigation';
-import CinematicHero from './components/layout/CinematicHero';
-import ContinueProject from './features/projects/ContinueProject';
 import Cinema from './features/cinema/Cinema';
 import AIFilmStudio from './features/film/AIFilmStudio';
 import BusinessStudios from './features/business/BusinessStudios';
-import ProfileSummary from './features/profile/ProfileSummary';
 import ProfileEditor from './features/profile/ProfileEditor';
 import PasswordRecovery from './features/auth/PasswordRecovery';
 import LoginRegister from './features/auth/LoginRegister';
@@ -772,22 +766,36 @@ if (isPasswordRecovery) {
     {activeTab === 'home' && (
   <>
     <Sidebar
-  active="home"
-  onNavigate={(page) => {
-    if (
-      page === 'home' ||
-      page === 'project' ||
-      page === 'characters' ||
-      page === 'scenes' ||
-      page === 'prompt'
-    ) {
-      setActiveTab(page);
-    }
-  }}
-  onLogout={() => {
-    void handleLogout();
-  }}
-/>
+      active="home"
+      onNavigate={(page) => {
+        if (
+          page === 'home' ||
+          page === 'project' ||
+          page === 'characters' ||
+          page === 'scenes' ||
+          page === 'prompt'
+        ) {
+          setActiveTab(page);
+        }
+      }}
+      onLogout={() => {
+        void handleLogout();
+      }}
+    />
+
+    <HomeDashboard
+      onNavigate={(page) => {
+        if (
+          page === 'home' ||
+          page === 'project' ||
+          page === 'characters' ||
+          page === 'scenes' ||
+          page === 'prompt'
+        ) {
+          setActiveTab(page);
+        }
+      }}
+    />
 
     {profileEditorOpen && (
       <ProfileEditor
