@@ -38,7 +38,7 @@ import ProfileEditor from './features/profile/ProfileEditor';
 
 import PasswordRecovery from './features/auth/PasswordRecovery';
 
-
+import LoginRegister from './features/auth/LoginRegister';
 
 
 
@@ -734,83 +734,31 @@ if (isPasswordRecovery) {
   // LOGIN / REGISTER SCREEN
   if (!currentUser) {
     return (
-      <main style={styles.page}>
-        <section
-          style={{
-            maxWidth: '420px',
-            margin: '50px auto',
-            padding: '24px',
-            background: '#171e29',
-            border: '1px solid #303b4b',
-            borderRadius: '14px',
-            color: '#ffffff',
-          }}
-        >
-          <h1>NIYIGENA STUDIO</h1>
-
-          <h2>
-            {authMode === 'login' ? 'Sign In' : 'Create Account'}
-          </h2>
-
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void (authMode === 'login'
-                ? handleLogin()
-                : handleRegister());
-            }}
-          >
-            <input
-              type="email"
-              value={authEmail}
-              onChange={(event) => setAuthEmail(event.target.value)}
-              placeholder="Email"
-              required
-            />
-
-            <input
-              type="password"
-              value={authPassword}
-              onChange={(event) => setAuthPassword(event.target.value)}
-              placeholder="Password"
-              minLength={6}
-              required
-            />
-
-            <button type="submit" disabled={authLoading}>
-              {authLoading
-                ? 'Please wait...'
-                : authMode === 'login'
-                  ? 'Sign In'
-                  : 'Create Account'}
-            </button>
-          </form>
-          {authMode === 'login' && (
-  <button
-    type="button"
-    onClick={() => void handleForgotPassword()}
-    disabled={authLoading}
-  >
-    Forgot Password?
-  </button>
-)}
-          {authMessage && <p>{authMessage}</p>}
-
-          <button
-            type="button"
-            onClick={() => {
-              setAuthMode(
-                authMode === 'login' ? 'register' : 'login'
-              );
-              setAuthMessage('');
-            }}
-          >
-            {authMode === 'login'
-              ? 'Create an account'
-              : 'Already have an account? Sign in'}
-          </button>
-        </section>
-      </main>
+      <LoginRegister
+        pageStyle={styles.page}
+        authMode={authMode}
+        authEmail={authEmail}
+        setAuthEmail={setAuthEmail}
+        authPassword={authPassword}
+        setAuthPassword={setAuthPassword}
+        authLoading={authLoading}
+        authMessage={authMessage}
+        onLogin={() => {
+          void handleLogin();
+        }}
+        onRegister={() => {
+          void handleRegister();
+        }}
+        onForgotPassword={() => {
+          void handleForgotPassword();
+        }}
+        onToggleAuthMode={() => {
+          setAuthMode(
+            authMode === 'login' ? 'register' : 'login'
+          );
+          setAuthMessage('');
+        }}
+      />
     );
   }
 
