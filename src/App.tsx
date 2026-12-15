@@ -40,7 +40,7 @@ import PasswordRecovery from './features/auth/PasswordRecovery';
 
 import LoginRegister from './features/auth/LoginRegister';
 
-
+import WorkspaceHeaderNavigation from './components/layout/WorkspaceHeaderNavigation';
 
 
 
@@ -890,57 +890,13 @@ if (isPasswordRecovery) {
 
 {activeTab !== 'home' && (
   <>
-
-    <header style={styles.header}>
-      <h1>NIYIGENA STUDIO</h1>
-      <p>AI Filmmaking Workspace</p>
-      <p>{data.project}</p>
-
-      <button style={styles.button} onClick={saveProject}>
-        Save Project
-      </button>
-
-      {savedMessage && <p>{savedMessage}</p>}
-    </header>
-
-    <nav style={styles.nav}>
-
-      <button
-        style={styles.secondary}
-        onClick={() => setActiveTab('home')}
-      >
-        🏠 Home
-      </button>
-
-      <button
-        style={styles.secondary}
-        onClick={() => setActiveTab('project')}
-      >
-        Project
-      </button>
-
-      <button
-        style={styles.secondary}
-        onClick={() => setActiveTab('characters')}
-      >
-        Characters
-      </button>
-
-      <button
-        style={styles.secondary}
-        onClick={() => setActiveTab('scenes')}
-      >
-        Scenes
-      </button>
-
-      <button
-        style={styles.secondary}
-        onClick={() => setActiveTab('prompt')}
-      >
-        AI Studio
-      </button>
-
-    </nav>
+    <WorkspaceHeaderNavigation
+      project={data.project}
+      savedMessage={savedMessage}
+      onSaveProject={saveProject}
+      onNavigate={setActiveTab}
+      styles={styles}
+    />    
 
 
                                                                                                                                                                                                                                                                                                                                                                                                      
