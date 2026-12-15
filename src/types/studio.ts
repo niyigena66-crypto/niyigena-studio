@@ -25,6 +25,20 @@ export type ProjectData = {
 export type Tab =
   | 'home'
   | 'project'
+  | 'projects'
+  | 'film'
   | 'characters'
   | 'scenes'
-  | 'prompt';
+  | 'prompt'
+  | 'ad'
+  | 'marketing'
+  | 'vfx'
+  | 'templates'
+  | 'agent'
+  | 'chats'
+  | 'assets'
+  | 'brand'
+  | 'voice'
+  | 'library'
+  | 'team'
+  | 'favorites';
