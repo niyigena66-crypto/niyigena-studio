@@ -448,25 +448,55 @@ export default function PersonalMediaLibrary() {
     setSearch('');
   }
 
-  function createFolder() {
-    const name = window.prompt('Enter folder name:');
-
-    if (!name || !name.trim()) return;
-
-    const cleanName = name
-      .trim()
-      .replace(/[\/\\]/g, '')
-      .replace(/\s+/g, '_');
-
-    if (!cleanName) return;
-
-    const folderPath = currentFolder
-      ? `${currentFolder}/${cleanName}`
-      : cleanName;
-
-    setCurrentFolder(folderPath);
+  async function createFolder() {
+  if (!userId) {
+    setError('Please sign in to create a folder.');
+    return;
   }
 
+  const name = window.prompt('Enter folder name:');
+
+  if (!name || !name.trim()) return;
+
+  const cleanName = name
+    .trim()
+    .replace(/[\/\\]/g, '')
+    .replace(/\s+/g, '_');
+
+  if (!cleanName) return;
+
+  const folderPath = currentFolder
+    ? `${currentFolder}/${cleanName}`
+    : cleanName;
+
+  if (folders.some((folder) => folder.folder_path === folderPath)) {
+    setError('A folder with this name already exists.');
+    return;
+  }
+
+  setError('');
+  setMessage('');
+
+  const { data, error: insertError } = await supabase
+    .from('media_folders')
+    .insert({
+      owner_id: userId,
+      name: cleanName,
+      folder_path: folderPath,
+    })
+    .select('*')
+    .single();
+
+  if (insertError) {
+    setError(`Could not create folder: ${insertError.message}`);
+    return;
+  }
+
+  setFolders((current) => [...current, data as MediaFolder]);
+  setCurrentFolder(folderPath);
+  setSearch('');
+  setMessage('Folder created successfully.');
+  }
   return (
     <section style={styles.page}>
       <div style={styles.header}>
