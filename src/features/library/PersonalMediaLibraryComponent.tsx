@@ -167,6 +167,7 @@ const styles: Record<string, CSSProperties> = {
 export default function PersonalMediaLibrary() {
   const [userId, setUserId] = useState<string | null>(null);
   const [assets, setAssets] = useState<MediaAsset[]>([]);
+  const [folders, setFolders] = useState<MediaFolder[]>([]);
   const [currentFolder, setCurrentFolder] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
