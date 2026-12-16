@@ -29,6 +29,10 @@ import Sidebar from './components/Sidebar';
 import HomeDashboard from './components/HomeDashboard';
 import './styles/dashboard.css';
 
+import PersonalMediaLibrary from './features/library/PersonalMediaLibrary';
+
+
+
 export default function App() {
 
                                                                                                                                                                                                                                                                                                                                                                               const [data, setData] = useState<ProjectData>(() => {
@@ -769,14 +773,15 @@ if (isPasswordRecovery) {
       active="home"
       onNavigate={(page) => {
         if (
-          page === 'home' ||
-          page === 'project' ||
-          page === 'characters' ||
-          page === 'scenes' ||
-          page === 'prompt'
-        ) {
-          setActiveTab(page);
-        }
+  page === 'home' ||
+  page === 'project' ||
+  page === 'characters' ||
+  page === 'scenes' ||
+  page === 'prompt' ||
+  page === 'library'
+) {
+  setActiveTab(page);
+  }
       }}
       onLogout={() => {
         void handleLogout();
@@ -823,8 +828,10 @@ if (isPasswordRecovery) {
       onNavigate={setActiveTab}
       styles={styles}
     />    
-
-
+ 
+{activeTab === 'library' && (
+  <PersonalMediaLibrary />
+)}
                                                                                                                                                                                                                                                                                                                                                                                                      
                                                                                                                                                                                                                                                                                                                                                                                                             
                                                                                                                                                                                                                                                                                                                                                                                 
