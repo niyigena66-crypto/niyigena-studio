@@ -200,7 +200,24 @@ export default function PersonalMediaLibrary() {
     setAssets((data || []) as MediaAsset[]);
     setLoading(false);
   }
+  async function loadFolders(ownerId?: string) {
+    const id = ownerId || userId;
 
+    if (!id) return;
+
+    const { data, error: foldersError } = await supabase
+      .from('media_folders')
+      .select('*')
+      .eq('owner_id', id)
+      .order('created_at', { ascending: true });
+
+    if (foldersError) {
+      setError(`Could not load folders: ${foldersError.message}`);
+      return;
+    }
+
+    setFolders((data || []) as MediaFolder[]);
+  }
   useEffect(() => {
     let mounted = true;
 
@@ -215,7 +232,7 @@ export default function PersonalMediaLibrary() {
         return;
       }
 
-      setUserId(user.id);
+          setUserId(user.id);
 
       const { data, error: loadError } = await supabase
         .from('media_assets')
@@ -231,6 +248,10 @@ export default function PersonalMediaLibrary() {
         setAssets((data || []) as MediaAsset[]);
       }
 
+      await loadFolders(user.id);
+
+      if (!mounted) return;
+
       setLoading(false);
     }
 
@@ -239,7 +260,7 @@ export default function PersonalMediaLibrary() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, []);  
 
   const folders = useMemo(() => {
     const names = new Set<string>();
