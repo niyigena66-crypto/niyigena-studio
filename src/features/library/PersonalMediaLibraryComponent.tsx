@@ -262,17 +262,21 @@ export default function PersonalMediaLibrary() {
     };
   }, []);  
 
-  const folders = useMemo(() => {
-    const names = new Set<string>();
+      const visibleFolders = useMemo(() => {
+    const parentPath = currentFolder
+      ? `${currentFolder}/`
+      : '';
 
-    assets.forEach((asset) => {
-      if (asset.folder_path) {
-        names.add(asset.folder_path);
-      }
+    return folders.filter((folder) => {
+      const childPath = folder.folder_path.slice(parentPath.length);
+
+      return (
+        folder.folder_path.startsWith(parentPath) &&
+        childPath.length > 0 &&
+        !childPath.includes('/')
+      );
     });
-
-    return Array.from(names).sort();
-  }, [assets]);
+  }, [folders, currentFolder]);
 
   const visibleAssets = useMemo(() => {
     return assets.filter((asset) => {
