@@ -4,7 +4,13 @@ import type { ChangeEvent, CSSProperties } from 'react';
 import { getCurrentUser, supabase } from '../../lib/supabase';
 
 type MediaType = 'image' | 'video' | 'audio' | 'document' | 'other';
-
+type MediaFolder = {
+  id: string;
+  owner_id: string;
+  name: string;
+  folder_path: string;
+  created_at: string;
+};
 type MediaAsset = {
   id: string;
   owner_id: string;
