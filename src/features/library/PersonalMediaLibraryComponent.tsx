@@ -526,24 +526,24 @@ export default function PersonalMediaLibrary() {
         Current folder: {currentFolder || 'Root'}
       </div>
 
-      {folders.length > 0 && (
-        <section style={{ marginBottom: '25px' }}>
-          <h3>Folders</h3>
+      {visibleFolders.length > 0 && (
+  <section style={{ marginBottom: '25px' }}>
+    <h3>Folders</h3>
 
-          <div style={styles.grid}>
-            {folders.map((folder) => (
-              <button
-                type="button"
-                key={folder}
-                style={styles.folder}
-                onClick={() => openFolder(folder)}
-              >
-                📁 {folder}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+    <div style={styles.grid}>
+      {visibleFolders.map((folder) => (
+        <button
+          type="button"
+          key={folder.id}
+          style={styles.folder}
+          onClick={() => openFolder(folder.folder_path)}
+        >
+          📁 {folder.name}
+        </button>
+      ))}
+    </div>
+  </section>
+)}
 
       <section>
         <h3>Your Files ({visibleAssets.length})</h3>
