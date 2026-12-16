@@ -1,5 +1,6 @@
+
 import { useEffect, useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { ChangeEvent, CSSProperties } from 'react';
 import { getCurrentUser, supabase } from '../../lib/supabase';
 
 type MediaType = 'image' | 'video' | 'audio' | 'document' | 'other';
@@ -257,7 +258,7 @@ export default function PersonalMediaLibrary() {
   }, [assets, currentFolder, search]);
 
   async function handleUpload(
-    event: React.ChangeEvent<HTMLInputElement>
+    event: ChangeEvent<HTMLInputElement>
   ) {
     const files = Array.from(event.target.files || []);
 
@@ -313,7 +314,6 @@ export default function PersonalMediaLibrary() {
         });
 
       if (insertError) {
-        // Remove the uploaded object if saving its metadata fails.
         const { error: cleanupError } = await supabase.storage
           .from(BUCKET)
           .remove([objectPath]);
@@ -384,8 +384,6 @@ export default function PersonalMediaLibrary() {
 
     setError('');
 
-    // Delete the private storage object first.
-    // If this fails, keep the metadata so the file remains visible.
     const { error: storageError } = await supabase.storage
       .from(BUCKET)
       .remove([asset.object_path]);
@@ -395,7 +393,6 @@ export default function PersonalMediaLibrary() {
       return;
     }
 
-    // If metadata deletion fails, the row remains visible for recovery.
     const { error: databaseError } = await supabase
       .from('media_assets')
       .delete()
@@ -439,7 +436,7 @@ export default function PersonalMediaLibrary() {
   }
 
   return (
-    <main style={styles.page}>
+    <section style={styles.page}>
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Personal Media Library</h1>
@@ -645,7 +642,8 @@ export default function PersonalMediaLibrary() {
           </div>
         </div>
       )}
-    </main>
+    </section>
   );
 }
+
 
