@@ -29,7 +29,7 @@ import Sidebar from './components/Sidebar';
 import HomeDashboard from './components/HomeDashboard';
 import './styles/dashboard.css';
 
-import PersonalMediaLibrary from './features/library/PersonalMediaLibrary';
+import PersonalMediaLibrary from './features/library/PersonalMediaLibraryComponent';
 
 
 
