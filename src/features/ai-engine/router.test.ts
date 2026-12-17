@@ -4,7 +4,6 @@ import { AIProviderRouter } from './router';
 import type {
   AIProvider,
   CustomerOptions,
-  ProviderResult,
 } from './types';
 
 const options: CustomerOptions = {
