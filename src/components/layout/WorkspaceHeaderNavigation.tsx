@@ -5,8 +5,8 @@ type WorkspaceHeaderNavigationProps = {
   savedMessage: string;
   onSaveProject: () => void;
   onNavigate: (
-    tab: 'home' | 'project' | 'characters' | 'scenes' | 'prompt'
-  ) => void;
+  tab: 'home' | 'project' | 'characters' | 'scenes' | 'prompt' | 'videos'
+) => void;
   styles: Record<string, CSSProperties>;
 };
 
@@ -65,6 +65,12 @@ export default function WorkspaceHeaderNavigation({
           onClick={() => onNavigate('prompt')}
         >
           AI Studio
+        </button>
+             <button
+          style={styles.secondary}
+          onClick={() => onNavigate('videos')}
+        >
+          Videos
         </button>
       </nav>
     </>
