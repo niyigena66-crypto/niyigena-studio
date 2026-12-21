@@ -41,4 +41,5 @@ export type Tab =
   | 'voice'
   | 'library'
   | 'team'
-  | 'favorites';
+  | 'favorites'
+  | 'videos';
