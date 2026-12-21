@@ -819,19 +819,7 @@ if (isPasswordRecovery) {
       }}
     />
 
-    <HomeDashboard
-      onNavigate={(page) => {
-        if (
-          page === 'home' ||
-          page === 'project' ||
-          page === 'characters' ||
-          page === 'scenes' ||
-          page === 'prompt'
-        ) {
-          setActiveTab(page);
-        }
-      }}
-    />
+    <HomeDashboard onNavigate={handleNavigate} />
 
     {profileEditorOpen && (
       <ProfileEditor
