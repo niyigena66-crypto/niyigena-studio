@@ -833,7 +833,7 @@ if (isPasswordRecovery) {
       project={data.project}
       savedMessage={savedMessage}
       onSaveProject={saveProject}
-      onNavigate={setActiveTab}
+      onNavigate={handleNavigate}
       styles={styles}
     />    
  
