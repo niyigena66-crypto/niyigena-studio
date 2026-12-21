@@ -802,18 +802,7 @@ if (isPasswordRecovery) {
   <>
     <Sidebar
       active="home"
-      onNavigate={(page) => {
-        if (
-  page === 'home' ||
-  page === 'project' ||
-  page === 'characters' ||
-  page === 'scenes' ||
-  page === 'prompt' ||
-  page === 'library'
-) {
-  setActiveTab(page);
-  }
-      }}
+      onNavigate={handleNavigate}
       onLogout={() => {
         void handleLogout();
       }}
