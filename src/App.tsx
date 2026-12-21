@@ -47,7 +47,37 @@ export default function App() {
 
                                                                                                                                                                                                                                                                                                                               
 
-  const [activeTab, setActiveTab] = useState<Tab>('home');
+  
+const [activeTab, setActiveTab] = useState<Tab>('home');
+
+const handleNavigate = (page: string) => {
+  const validRoutes: Tab[] = [
+    'home',
+    'project',
+    'projects',
+    'film',
+    'characters',
+    'scenes',
+    'prompt',
+    'ad',
+    'marketing',
+    'vfx',
+    'templates',
+    'agent',
+    'chats',
+    'assets',
+    'brand',
+    'voice',
+    'library',
+    'team',
+    'favorites',
+  ];
+
+  if (validRoutes.includes(page as Tab)) {
+    setActiveTab(page as Tab);
+  }
+};
+
 const [generatedPrompt, setGeneratedPrompt] = useState('');
 const [savedMessage, setSavedMessage] = useState('');
 
@@ -58,6 +88,7 @@ const [videoStatus, setVideoStatus] = useState('IDLE');
 const [videoUrl, setVideoUrl] = useState(
   () => localStorage.getItem('niyigena-video-url') || ''
 );
+
 
 // SUPABASE AUTH STATES
 const [currentUser, setCurrentUser] = useState<User | null>(null);
