@@ -88,7 +88,7 @@ const [videoStatus, setVideoStatus] = useState('IDLE');
 const [videoUrl, setVideoUrl] = useState(
   () => localStorage.getItem('niyigena-video-url') || ''
 );
-
+const [videoFormat, setVideoFormat] = useState<'portrait' | 'landscape'>('portrait');
 
 // SUPABASE AUTH STATES
 const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -310,7 +310,7 @@ useEffect(() => {
 }, [profilePhoto]);
 
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+
 function makePrompt() {
   const firstScene = data.scenes[0];
 
@@ -324,8 +324,13 @@ function makePrompt() {
         .join(', ')
     : data.mainCharacter;
 
+  const selectedFormat =
+    videoFormat === 'portrait'
+      ? '9:16 vertical portrait'
+      : '16:9 horizontal landscape';
+
   const prompt = `
-Create a 5-second vertical cinematic film shot.
+Create a cinematic film shot in ${selectedFormat} format.
 Project: ${data.project}.
 Character: ${data.mainCharacter}.
 Story: ${data.story}.
@@ -341,7 +346,8 @@ Maintain consistent character appearance.
   setGeneratedPrompt(prompt);
   setActiveTab('prompt');
 }
-  
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
@@ -607,6 +613,7 @@ async function generateVideo() {
       },
       body: JSON.stringify({
         promptText: generatedPrompt,
+        format: videoFormat,
       }),
     });
 
@@ -617,7 +624,9 @@ async function generateVideo() {
     }
 
     if (!result.id || !result.pollToken) {
-      throw new Error('Runway did not return the required task information.');
+      throw new Error(
+        'Runway did not return the required task information.'
+      );
     }
 
     localStorage.setItem('niyigena-video-task-id', result.id);
@@ -638,7 +647,7 @@ async function generateVideo() {
   } finally {
     setIsGenerating(false);
   }
-} 
+}
 
 async function fetchVideoStatus(
   taskId: string,
@@ -1479,15 +1488,56 @@ if (isPasswordRecovery) {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 Generate AI Prompt
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </button>
 
+{/* VIDEO FORMAT SELECTION */}
+<div style={{ marginTop: '20px', marginBottom: '20px' }}>
+  <h3 style={{ color: '#d6b56d' }}>
+    Choose Video Format
+  </h3>
+
+  <div style={{
+    display: 'flex',
+    gap: '12px',
+    flexWrap: 'wrap',
+  }}>
+    <button
+      type="button"
+      style={{
+        ...styles.button,
+        border: videoFormat === 'portrait'
+          ? '2px solid #d6b56d'
+          : '1px solid #555',
+      }}
+      onClick={() => setVideoFormat('portrait')}
+    >
+      9:16 • Portrait
+    </button>
+
+    <button
+      type="button"
+      style={{
+        ...styles.button,
+        border: videoFormat === 'landscape'
+          ? '2px solid #d6b56d'
+          : '1px solid #555',
+      }}
+      onClick={() => setVideoFormat('landscape')}
+    >
+      16:9 • Landscape
+    </button>
+  </div>
+</div>
+
+   
 <button
   style={styles.button}
   onClick={generateVideo}
   disabled={isGenerating}
 >
   {isGenerating ? 'Sending to Runway...' : 'Generate Video'}
-</button>
-
-<button
+</button>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+    <button                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
   style={styles.button}
   onClick={checkExistingVideo}
 >
