@@ -31,7 +31,7 @@ import './styles/dashboard.css';
 
 import PersonalMediaLibrary from './features/library/PersonalMediaLibraryComponent';
 
-
+import VideoControlCenter from './features/videos/VideoControlCenter';
 
 export default function App() {
 
@@ -52,6 +52,7 @@ const [activeTab, setActiveTab] = useState<Tab>('home');
 
 const handleNavigate = (page: string) => {
   const validRoutes: Tab[] = [
+
     'home',
     'project',
     'projects',
@@ -71,7 +72,8 @@ const handleNavigate = (page: string) => {
     'library',
     'team',
     'favorites',
-  ];
+     'videos',
+    ];
 
   if (validRoutes.includes(page as Tab)) {
     setActiveTab(page as Tab);
@@ -849,8 +851,10 @@ if (isPasswordRecovery) {
 {activeTab === 'library' && (
   <PersonalMediaLibrary />
 )}
-                                                                                                                                                                                                                                                                                                                                                                                                     
-                                                                                                                                                                                                                                                                                                                                                                                                            
+  
+{activeTab === 'videos' && (
+  <VideoControlCenter />
+)}                                                                                                                                                                                                                                                                                                                                                                                                            
                                                                                                                                                                                                                                                                                                                                                                                 
 
 
@@ -1589,6 +1593,7 @@ if (isPasswordRecovery) {
 
 {![
   'library',
+  'videos',
   'project',
   'characters',
   'scenes',
