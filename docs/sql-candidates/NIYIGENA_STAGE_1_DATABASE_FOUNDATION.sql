@@ -140,3 +140,16 @@ BEGIN
   RETURN NEXT;
 END;
 $$;
+-- ============================================================================
+-- ZERO-TRUST RPC EXECUTE BOUNDARY
+-- ============================================================================
+
+REVOKE ALL ON FUNCTION public.publish_video_admin(
+  UUID, UUID, TEXT, TEXT, BOOLEAN, TEXT, BOOLEAN
+)
+FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.publish_video_admin(
+  UUID, UUID, TEXT, TEXT, BOOLEAN, TEXT, BOOLEAN
+)
+TO service_role;
