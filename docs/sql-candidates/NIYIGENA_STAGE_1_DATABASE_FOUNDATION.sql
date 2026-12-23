@@ -42,15 +42,21 @@ BEGIN
   END IF;
 
   -- Check Emergency Lock.
+  
+  -- Serialize publishing against emergency-lock changes.
   SELECT vel.is_locked
   INTO v_locked
   FROM public.video_emergency_lock vel
   WHERE vel.id = 1
-  FOR SHARE;
+  FOR UPDATE;
 
-  IF COALESCE(v_locked, TRUE) IS TRUE THEN
-    RAISE EXCEPTION 'Emergency access lock is active; publish denied';
+  IF NOT FOUND OR v_locked IS DISTINCT FROM FALSE THEN
+    RAISE EXCEPTION
+      'Emergency access lock is active or unavailable; publish denied';
   END IF;
+
+
+
 
   -- Verify active admin.
   SELECT EXISTS (
@@ -153,3 +159,77 @@ GRANT EXECUTE ON FUNCTION public.publish_video_admin(
   UUID, UUID, TEXT, TEXT, BOOLEAN, TEXT, BOOLEAN
 )
 TO service_role;
+-- ============================================================================
+-- NIYIGENA STAGE 1
+-- PART 2: VIDEO ADMINS + EMERGENCY LOCK
+-- CANDIDATE ONLY — DO NOT RUN IN PRODUCTION
+-- ============================================================================
+
+BEGIN;
+
+-- 1. ADMIN ALLOWLIST
+CREATE TABLE IF NOT EXISTS public.video_admins (
+  user_id UUID PRIMARY KEY
+    REFERENCES auth.users(id) ON DELETE RESTRICT,
+
+  role TEXT NOT NULL
+    CHECK (role IN ('main_admin', 'backup_admin')),
+
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
+
+  CONSTRAINT video_admins_unique_role UNIQUE (role)
+);
+
+-- 2. SINGLE-ROW EMERGENCY LOCK
+CREATE TABLE IF NOT EXISTS public.video_emergency_lock (
+  id INTEGER PRIMARY KEY DEFAULT 1
+    CHECK (id = 1),
+
+  is_locked BOOLEAN NOT NULL DEFAULT TRUE,
+
+  reason TEXT,
+
+  updated_by UUID
+    REFERENCES public.video_admins(user_id) ON DELETE RESTRICT,
+
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()
+);
+
+-- 3. INITIAL STATE: LOCKED
+INSERT INTO public.video_emergency_lock (
+  id,
+  is_locked,
+  reason
+)
+VALUES (
+  1,
+  TRUE,
+  'Initial security lock'
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- 4. ENABLE ROW LEVEL SECURITY
+ALTER TABLE public.video_admins
+  ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.video_emergency_lock
+  ENABLE ROW LEVEL SECURITY;
+
+-- 5. REMOVE DIRECT CLIENT ACCESS
+REVOKE ALL ON TABLE public.video_admins
+  FROM PUBLIC, anon, authenticated;
+
+REVOKE ALL ON TABLE public.video_emergency_lock
+  FROM PUBLIC, anon, authenticated;
+
+-- 6. SERVER ACCESS
+GRANT SELECT ON TABLE public.video_admins
+  TO service_role;
+
+GRANT SELECT, UPDATE ON TABLE public.video_emergency_lock
+  TO service_role;
+
+COMMIT;
