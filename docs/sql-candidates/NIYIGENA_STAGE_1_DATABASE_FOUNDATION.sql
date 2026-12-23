@@ -1,3 +1,120 @@
+-- ============================================================================
+-- NIYIGENA STUDIO
+-- STAGE 1 — VIDEO AUDIT + PUBLISH RPC FOUNDATION
+-- CANDIDATE ONLY — REVIEW REQUIRED — DO NOT RUN IN PRODUCTION
+-- ============================================================================
+
+BEGIN;
+
+-- ============================================================================
+-- 1. ADMIN ALLOWLIST
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.video_admins (
+  user_id UUID PRIMARY KEY
+    REFERENCES auth.users(id) ON DELETE RESTRICT,
+
+  role TEXT NOT NULL
+    CHECK (role IN ('main_admin', 'backup_admin')),
+
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
+
+  CONSTRAINT video_admins_unique_role UNIQUE (role)
+);
+
+ALTER TABLE public.video_admins ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.video_admins
+  FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON TABLE public.video_admins
+  TO service_role;
+
+
+-- ============================================================================
+-- 2. SINGLE-ROW EMERGENCY LOCK
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.video_emergency_lock (
+  id INTEGER PRIMARY KEY DEFAULT 1
+    CHECK (id = 1),
+
+  is_locked BOOLEAN NOT NULL DEFAULT TRUE,
+
+  reason TEXT,
+
+  updated_by UUID
+    REFERENCES public.video_admins(user_id) ON DELETE RESTRICT,
+
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()
+);
+
+INSERT INTO public.video_emergency_lock (
+  id,
+  is_locked,
+  reason
+)
+VALUES (
+  1,
+  TRUE,
+  'Initial security lock'
+)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE public.video_emergency_lock ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.video_emergency_lock
+  FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, UPDATE ON TABLE public.video_emergency_lock
+  TO service_role;
+
+
+-- ============================================================================
+-- 3. VIDEO AUDIT LOGS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.video_audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  actor_type TEXT NOT NULL
+    CHECK (actor_type IN ('server', 'admin', 'system')),
+
+  actor_id UUID,
+
+  action TEXT NOT NULL,
+
+  result TEXT NOT NULL
+    CHECK (result IN ('succeeded', 'failed', 'denied')),
+
+  video_id UUID
+    REFERENCES public.videos(id) ON DELETE SET NULL,
+
+  cloudflare_uid TEXT,
+
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+
+  created_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()
+);
+
+ALTER TABLE public.video_audit_logs ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.video_audit_logs
+  FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT ON TABLE public.video_audit_logs
+  TO service_role;
+
+
+-- ============================================================================
+-- 4. PUBLISH VIDEO ADMIN RPC
+-- Backend must verify the real Supabase JWT, admin identity and AAL2
+-- before invoking this service_role-only function.
+-- Cloudflare readiness must be verified server-side before this RPC.
+-- ============================================================================
 
 CREATE OR REPLACE FUNCTION public.publish_video_admin(
   p_video_id UUID,
@@ -23,7 +140,9 @@ DECLARE
   v_is_admin BOOLEAN;
   v_featured BOOLEAN;
 BEGIN
+
   -- Validate required identifiers and inputs.
+
   IF p_video_id IS NULL OR p_actor_id IS NULL THEN
     RAISE EXCEPTION 'Video ID and actor ID are required';
   END IF;
@@ -41,12 +160,12 @@ BEGIN
     RAISE EXCEPTION 'Copyright confirmation is required to publish';
   END IF;
 
-  -- Check Emergency Lock.
-  
-  -- Serialize publishing against emergency-lock changes.
+
+  -- Emergency lock: fail closed.
+
   SELECT vel.is_locked
   INTO v_locked
-  FROM public.video_emergency_lock vel
+  FROM public.video_emergency_lock AS vel
   WHERE vel.id = 1
   FOR UPDATE;
 
@@ -56,12 +175,11 @@ BEGIN
   END IF;
 
 
-
-
   -- Verify active admin.
+
   SELECT EXISTS (
     SELECT 1
-    FROM public.video_admins va
+    FROM public.video_admins AS va
     WHERE va.user_id = p_actor_id
       AND va.is_active = TRUE
   )
@@ -71,30 +189,39 @@ BEGIN
     RAISE EXCEPTION 'Actor is not an active video admin';
   END IF;
 
-  -- Update only eligible videos with matching Cloudflare UID.
-  UPDATE public.videos v
+
+  -- Update eligible video.
+  -- Do not mark Cloudflare ready based on UID alone.
+  -- Preserve the existing AI Studio status column.
+
+  UPDATE public.videos AS v
   SET
     cloudflare_uid = pg_catalog.btrim(p_cloudflare_uid),
-    cloudflare_ready = TRUE,
-    cloudflare_ready_at = COALESCE(
-      v.cloudflare_ready_at,
-      pg_catalog.now()
-    ),
+
     copyright_confirmed = TRUE,
+
     copyright_confirmed_at = COALESCE(
       v.copyright_confirmed_at,
       pg_catalog.now()
     ),
+
     category = COALESCE(p_category, v.category),
+
     featured = COALESCE(p_featured, v.featured),
+
     stream_status = 'published',
+
     published_by = p_actor_id,
+
     published_at = pg_catalog.now()
+
   WHERE v.id = p_video_id
+
     AND (
       v.cloudflare_uid IS NULL
       OR v.cloudflare_uid = pg_catalog.btrim(p_cloudflare_uid)
     )
+
     AND v.stream_status IN (
       'draft',
       'uploading',
@@ -102,12 +229,14 @@ BEGIN
       'ready',
       'hidden'
     )
+
   RETURNING
     v.id,
     v.stream_status,
     v.published_by,
     v.published_at,
     v.featured
+
   INTO
     id,
     stream_status,
@@ -115,12 +244,15 @@ BEGIN
     published_at,
     v_featured;
 
+
   IF NOT FOUND THEN
     RAISE EXCEPTION
       'Video not found, Cloudflare UID mismatch, or lifecycle state does not permit publishing';
   END IF;
 
-  -- Record the successful Publish atomically.
+
+  -- Record successful publication atomically.
+
   INSERT INTO public.video_audit_logs (
     actor_type,
     actor_id,
@@ -144,10 +276,13 @@ BEGIN
   );
 
   RETURN NEXT;
+
 END;
 $$;
+
+
 -- ============================================================================
--- ZERO-TRUST RPC EXECUTE BOUNDARY
+-- 5. ZERO-TRUST RPC EXECUTE BOUNDARY
 -- ============================================================================
 
 REVOKE ALL ON FUNCTION public.publish_video_admin(
@@ -159,77 +294,11 @@ GRANT EXECUTE ON FUNCTION public.publish_video_admin(
   UUID, UUID, TEXT, TEXT, BOOLEAN, TEXT, BOOLEAN
 )
 TO service_role;
--- ============================================================================
--- NIYIGENA STAGE 1
--- PART 2: VIDEO ADMINS + EMERGENCY LOCK
--- CANDIDATE ONLY — DO NOT RUN IN PRODUCTION
--- ============================================================================
 
-BEGIN;
-
--- 1. ADMIN ALLOWLIST
-CREATE TABLE IF NOT EXISTS public.video_admins (
-  user_id UUID PRIMARY KEY
-    REFERENCES auth.users(id) ON DELETE RESTRICT,
-
-  role TEXT NOT NULL
-    CHECK (role IN ('main_admin', 'backup_admin')),
-
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
-
-  created_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now(),
-
-  CONSTRAINT video_admins_unique_role UNIQUE (role)
-);
-
--- 2. SINGLE-ROW EMERGENCY LOCK
-CREATE TABLE IF NOT EXISTS public.video_emergency_lock (
-  id INTEGER PRIMARY KEY DEFAULT 1
-    CHECK (id = 1),
-
-  is_locked BOOLEAN NOT NULL DEFAULT TRUE,
-
-  reason TEXT,
-
-  updated_by UUID
-    REFERENCES public.video_admins(user_id) ON DELETE RESTRICT,
-
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()
-);
-
--- 3. INITIAL STATE: LOCKED
-INSERT INTO public.video_emergency_lock (
-  id,
-  is_locked,
-  reason
-)
-VALUES (
-  1,
-  TRUE,
-  'Initial security lock'
-)
-ON CONFLICT (id) DO NOTHING;
-
--- 4. ENABLE ROW LEVEL SECURITY
-ALTER TABLE public.video_admins
-  ENABLE ROW LEVEL SECURITY;
-
-ALTER TABLE public.video_emergency_lock
-  ENABLE ROW LEVEL SECURITY;
-
--- 5. REMOVE DIRECT CLIENT ACCESS
-REVOKE ALL ON TABLE public.video_admins
-  FROM PUBLIC, anon, authenticated;
-
-REVOKE ALL ON TABLE public.video_emergency_lock
-  FROM PUBLIC, anon, authenticated;
-
--- 6. SERVER ACCESS
-GRANT SELECT ON TABLE public.video_admins
-  TO service_role;
-
-GRANT SELECT, UPDATE ON TABLE public.video_emergency_lock
-  TO service_role;
 
 COMMIT;
+
+-- ============================================================================
+-- END OF CANDIDATE SECTION
+-- ============================================================================
+
