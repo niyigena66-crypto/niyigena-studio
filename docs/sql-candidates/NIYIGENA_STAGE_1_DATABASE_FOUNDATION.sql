@@ -514,16 +514,13 @@ BEGIN
     ''
   );
 
-  -- Serialize all publish calls that request featured = TRUE.
-  -- Every future server-side path that sets featured = TRUE must use
-  -- this same advisory lock.
-  IF p_featured IS TRUE THEN
-    PERFORM pg_catalog.pg_advisory_xact_lock(
-      pg_catalog.hashtext(
-        'niyigena_featured_video_lock'
-      )::bigint
-    );
-  END IF;
+    -- Serialize all publish operations to prevent featured-video races.
+  -- Every server-side path that changes featured state must use this lock.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtext(
+      'niyigena_featured_video_lock'
+    )::bigint
+  );
 
   -- Prevent emergency lock state changing during this publication transaction.
   SELECT vel.is_locked
