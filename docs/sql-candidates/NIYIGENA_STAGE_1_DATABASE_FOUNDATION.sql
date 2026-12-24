@@ -461,7 +461,8 @@ RETURNS TABLE (
   id UUID,
   stream_status TEXT,
   published_by UUID,
-  published_at TIMESTAMPTZ
+  published_at TIMESTAMPTZ,
+  featured BOOLEAN
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -649,7 +650,7 @@ BEGIN
   stream_status := v_result_stream_status;
   published_by := v_result_published_by;
   published_at := v_result_published_at;
-
+  featured := v_featured;
   RETURN NEXT;
 END;
 $$;
