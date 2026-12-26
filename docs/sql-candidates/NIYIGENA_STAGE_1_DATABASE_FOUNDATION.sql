@@ -475,9 +475,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_locked BOOLEAN;
-  v_is_admin BOOLEAN;
-  v_featured BOOLEAN;
+v_locked BOOLEAN;
+v_admin_role TEXT;
+v_featured BOOLEAN;
 
   v_clean_uid TEXT;
   v_clean_category TEXT;
@@ -539,15 +539,13 @@ BEGIN
     RAISE EXCEPTION 'Emergency lock is active or unavailable';
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.video_admins AS va
-    WHERE va.user_id = p_actor_id
-      AND va.is_active IS TRUE
-  )
-  INTO v_is_admin;
+  SELECT va.role
+  INTO v_admin_role
+  FROM public.video_admins AS va
+  WHERE va.user_id = p_actor_id
+    AND va.is_active IS TRUE;
 
-  IF NOT v_is_admin THEN
+  IF v_admin_role IS NULL THEN
     RAISE EXCEPTION 'Actor is not an active video admin';
   END IF;
 
@@ -642,6 +640,8 @@ BEGIN
     v_result_id,
     v_clean_uid,
     pg_catalog.jsonb_build_object(
+      'actor_role',
+      v_admin_role,
       'featured',
       v_featured,
       'category',
