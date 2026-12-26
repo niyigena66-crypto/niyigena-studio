@@ -178,9 +178,9 @@ ON CONFLICT (id) DO NOTHING;
 ALTER TABLE public.video_emergency_lock ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.video_emergency_lock
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT SELECT, UPDATE ON TABLE public.video_emergency_lock
+GRANT SELECT ON TABLE public.video_emergency_lock
   TO service_role;
 
 -- ============================================================================
@@ -218,7 +218,8 @@ CREATE TABLE IF NOT EXISTS public.video_audit_logs (
 ALTER TABLE public.video_audit_logs ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.video_audit_logs
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated,
+  service_role;
 
 GRANT SELECT, INSERT ON TABLE public.video_audit_logs
   TO service_role;
@@ -335,7 +336,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_is_admin BOOLEAN;
+  v_admin_role TEXT;
 
   v_result_id INTEGER;
   v_result_is_locked BOOLEAN;
@@ -360,17 +361,20 @@ BEGIN
     RAISE EXCEPTION 'A valid reason between 1 and 1000 characters is required';
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.video_admins AS va
-    WHERE va.user_id = p_actor_id
-      AND va.is_active IS TRUE
-  )
-  INTO v_is_admin;
+  SELECT va.role
+INTO v_admin_role
+FROM public.video_admins AS va
+WHERE va.user_id = p_actor_id
+  AND va.is_active IS TRUE;
 
-  IF NOT v_is_admin THEN
-    RAISE EXCEPTION 'Actor is not an active video admin';
-  END IF;
+IF v_admin_role IS NULL THEN
+  RAISE EXCEPTION 'Actor is not an active video admin';
+END IF;
+
+IF p_is_locked IS FALSE
+   AND v_admin_role <> 'main_admin' THEN
+  RAISE EXCEPTION 'Only main_admin can unlock emergency lock';
+END IF;
 
   UPDATE public.video_emergency_lock AS vel
   SET
@@ -409,6 +413,8 @@ BEGIN
     END,
     'succeeded',
     pg_catalog.jsonb_build_object(
+      'actor_role',
+      v_admin_role,
       'reason',
       v_clean_reason
     )
@@ -514,7 +520,7 @@ BEGIN
     ''
   );
 
-    -- Serialize all publish operations to prevent featured-video races.
+  -- Serialize all publish operations to prevent featured-video races.
   -- Every server-side path that changes featured state must use this lock.
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtext(
@@ -527,7 +533,7 @@ BEGIN
   INTO v_locked
   FROM public.video_emergency_lock AS vel
   WHERE vel.id = 1
-  FOR SHARE;
+  FOR SHARE;  
 
   IF NOT FOUND OR v_locked IS DISTINCT FROM FALSE THEN
     RAISE EXCEPTION 'Emergency lock is active or unavailable';
@@ -617,7 +623,7 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION
       'Video missing, Cloudflare UID mismatch, or lifecycle state invalid';
-  END IF;
+    END IF;
 
   INSERT INTO public.video_audit_logs (
     actor_type,
