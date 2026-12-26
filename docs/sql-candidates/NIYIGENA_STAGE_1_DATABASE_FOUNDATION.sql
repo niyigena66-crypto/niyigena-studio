@@ -361,20 +361,20 @@ BEGIN
     RAISE EXCEPTION 'A valid reason between 1 and 1000 characters is required';
   END IF;
 
-  SELECT va.role
-INTO v_admin_role
-FROM public.video_admins AS va
-WHERE va.user_id = p_actor_id
-  AND va.is_active IS TRUE;
+    SELECT va.role
+  INTO v_admin_role
+  FROM public.video_admins AS va
+  WHERE va.user_id = p_actor_id
+    AND va.is_active IS TRUE;
 
-IF v_admin_role IS NULL THEN
-  RAISE EXCEPTION 'Actor is not an active video admin';
-END IF;
+  IF v_admin_role IS NULL THEN
+    RAISE EXCEPTION 'Actor is not an active video admin';
+  END IF;
 
-IF p_is_locked IS FALSE
-   AND v_admin_role <> 'main_admin' THEN
-  RAISE EXCEPTION 'Only main_admin can unlock emergency lock';
-END IF;
+  IF p_is_locked IS FALSE
+     AND v_admin_role <> 'main_admin' THEN
+    RAISE EXCEPTION 'Only main_admin can unlock emergency lock';
+  END IF;
 
   UPDATE public.video_emergency_lock AS vel
   SET
