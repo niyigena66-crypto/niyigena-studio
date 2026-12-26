@@ -475,9 +475,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-v_locked BOOLEAN;
-v_admin_role TEXT;
-v_featured BOOLEAN;
+  v_locked BOOLEAN;
+  v_admin_role TEXT;
+  v_featured BOOLEAN;
 
   v_clean_uid TEXT;
   v_clean_category TEXT;
@@ -618,10 +618,10 @@ BEGIN
     v_result_published_at,
     v_featured;
 
-  IF NOT FOUND THEN
+   IF NOT FOUND THEN
     RAISE EXCEPTION
       'Video missing, Cloudflare UID mismatch, or lifecycle state invalid';
-    END IF;
+  END IF;
 
   INSERT INTO public.video_audit_logs (
     actor_type,
