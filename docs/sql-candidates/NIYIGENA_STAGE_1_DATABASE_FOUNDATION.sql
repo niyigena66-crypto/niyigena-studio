@@ -361,7 +361,7 @@ BEGIN
     RAISE EXCEPTION 'A valid reason between 1 and 1000 characters is required';
   END IF;
 
-    SELECT va.role
+  SELECT va.role
   INTO v_admin_role
   FROM public.video_admins AS va
   WHERE va.user_id = p_actor_id
@@ -533,7 +533,7 @@ BEGIN
   INTO v_locked
   FROM public.video_emergency_lock AS vel
   WHERE vel.id = 1
-  FOR SHARE;  
+  FOR SHARE;
 
   IF NOT FOUND OR v_locked IS DISTINCT FROM FALSE THEN
     RAISE EXCEPTION 'Emergency lock is active or unavailable';
@@ -618,10 +618,10 @@ BEGIN
     v_result_published_at,
     v_featured;
 
-   IF NOT FOUND THEN
+  IF NOT FOUND THEN
     RAISE EXCEPTION
       'Video missing, Cloudflare UID mismatch, or lifecycle state invalid';
-  END IF;
+  END IF; 
 
   INSERT INTO public.video_audit_logs (
     actor_type,
