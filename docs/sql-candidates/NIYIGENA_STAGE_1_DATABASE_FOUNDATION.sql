@@ -621,7 +621,7 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION
       'Video missing, Cloudflare UID mismatch, or lifecycle state invalid';
-  END IF; 
+  END IF;
 
   INSERT INTO public.video_audit_logs (
     actor_type,
