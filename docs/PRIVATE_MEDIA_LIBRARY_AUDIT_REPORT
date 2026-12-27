@@ -1,0 +1,186 @@
+PRIVATE MEDIA LIBRARY — DATABASE AUDIT REPORT
+
+Project: NIYIGENA STUDIO
+Branch: "netlify-api-migration"
+Environment audited: Supabase Production ("main")
+Audit date: 27/12/2026
+Status: READ-ONLY AUDIT — CORRECTIONS NOT APPLIED
+
+1. Audit Scope
+
+This audit inspected the database foundation, table security configuration, Storage configuration, constraints, indexes, triggers, query statistics, and frontend access patterns used by the Private Media Library.
+
+All database inspections were read-only.
+
+No production schema changes, permission changes, or SQL mutations were performed.
+
+2. Database Tables
+
+The following tables were confirmed to exist:
+
+- "public.media_assets"
+- "public.media_folders"
+
+Both tables contain ownership and media/folder metadata fields.
+
+3. Row Level Security (RLS)
+
+Observed configuration:
+
+- "media_assets": RLS disabled.
+- "media_folders": RLS disabled.
+- Seven ownership policies exist across the two tables.
+
+Finding: Existing table policies are not enforced while RLS is disabled.
+
+This is a critical security configuration issue requiring review before the library can be considered secure.
+
+4. Table Privileges
+
+The following roles have table privileges on both tables:
+
+- "anon"
+- "authenticated"
+- "service_role"
+
+The inspected privileges include SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, and TRUNCATE.
+
+Finding: Anonymous role privileges combined with disabled RLS require immediate security review.
+
+Actual public Data API exposure and practical access paths have not been independently verified. Therefore, public exposure is not claimed as confirmed.
+
+5. Storage Configuration
+
+Bucket details:
+
+- Bucket name: "personal-media"
+- Public bucket: "false"
+- File size limit: "NULL"
+- Allowed MIME types: "NULL"
+
+Four Storage object policies were found:
+
+- "personal_media_select_own"
+- "personal_media_insert_own"
+- "personal_media_update_own"
+- "personal_media_delete_own"
+
+The inspected policy definitions restrict operations to the "personal-media" bucket and require the first object-path segment to match the authenticated user's UUID.
+
+Verification limitation: Policy definitions were inspected, but live cross-user access tests were not performed.
+
+The NULL bucket configuration values were recorded as observed and were not interpreted as proof of specific default limits.
+
+6. Database Constraints
+
+Ten constraints were found. All ten were validated.
+
+6.1 media_assets
+
+- Primary key on "id".
+- Foreign key: "owner_id" references "auth.users(id)" with "ON DELETE CASCADE".
+- Unique constraint on "(bucket_id, object_path)".
+- CHECK constraint requiring "bucket_id = 'personal-media'".
+- CHECK constraint requiring "object_path" to begin with the owner's UUID followed by "/".
+- CHECK constraint restricting "media_type" to "image", "video", "audio", "document", or "other".
+- CHECK constraint requiring "size_bytes >= 0".
+
+6.2 media_folders
+
+- Primary key on "id".
+- Foreign key: "owner_id" references "auth.users(id)" with "ON DELETE CASCADE".
+- Unique constraint on "(owner_id, folder_path)".
+
+7. Indexes
+
+Four indexes were identified:
+
+media_assets
+
+- "media_assets_pkey"
+- "media_assets_bucket_id_object_path_key"
+
+media_folders
+
+- "media_folders_pkey"
+- "media_folders_owner_id_folder_path_key"
+
+No dedicated index combining "owner_id" with "created_at" ordering was identified for either table.
+
+No additional index is recommended solely from the current statistics. Index changes should be considered only after representative workloads and query plans are evaluated.
+
+8. Triggers
+
+The read-only trigger inspection returned no rows for:
+
+- "media_assets"
+- "media_folders"
+
+No triggers were identified on either table by this inspection.
+
+9. Query Statistics
+
+The following PostgreSQL statistics were observed during the audit:
+
+| Metric | media_assets | media_folders |
+|---|---:|---:|
+| Sequential scans | 56 | 2 |
+| Sequential rows read | 210 | 0 |
+| Index scans | 15 | 26 |
+| Index rows fetched | 36 | 22 |
+| Live rows | 3 | 3 |
+| Dead rows | 3 | 0 |
+
+These values represent the statistics available at inspection time.
+
+They do not independently establish a performance problem. Statistics may reset, and the current tables contain very few live rows.
+
+10. Frontend Access Review
+
+The inspected frontend component:
+
+"src/features/library/PersonalMediaLibraryComponent.tsx"
+
+Observed access patterns:
+
+- "media_assets": filters by "owner_id" and orders by "created_at DESC".
+- "media_folders": filters by "owner_id" and orders by "created_at ASC".
+
+The existing indexes do not provide a dedicated index combining "owner_id" with "created_at" ordering for either access pattern.
+
+Additional indexes should not be introduced until representative workloads and query plans justify them.
+
+The frontend inspection does not independently prove database-level security.
+
+11. Findings and Required Follow-up
+
+The following items require attention:
+
+1. RLS is disabled on both "media_assets" and "media_folders".
+2. The "anon" role has table privileges on both tables.
+3. Actual Data API exposure and access paths require further verification.
+4. Ownership isolation must be verified through controlled tests using separate test accounts.
+5. Storage policies require live cross-user access verification.
+6. Upload, preview, rename, and delete workflows require security and failure-handling verification.
+7. Index optimization should be based on representative query plans and workloads.
+8. Bucket size and MIME-type configuration should be reviewed against the intended application requirements.
+
+12. Governance and Change Control
+
+This document records findings from a read-only Production audit.
+
+No corrective SQL has been executed.
+
+Any proposed corrective SQL must:
+
+- Remain in a review-only candidate file.
+- Preserve the existing Private Media Library architecture.
+- Preserve the "personal-media" bucket and ownership model.
+- Be reviewed before execution.
+- Require explicit Founder approval before any Production mutation.
+
+No merge into "main", Production deployment, or Production SQL execution is authorized by this report.
+
+13. Final Audit Status
+
+AUDIT FINDINGS DOCUMENTED — SECURITY VERIFICATION AND CORRECTIVE ACTIONS PENDING REVIEW AND EXPLICIT FOUNDER APPROVAL.
