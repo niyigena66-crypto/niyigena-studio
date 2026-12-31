@@ -1,19 +1,20 @@
 -- ============================================================
 -- NIYIGENA STAGING — VIDEOS BASELINE
--- VERSION: FINAL REVIEW CANDIDATE v1
+-- VERSION: FINAL REVIEW CANDIDATE v2
 -- DATE: 30/12/2026
 --
 -- TARGET: niyigena-staging
 -- PROJECT REF: nalmgaekitpeephgcarl
 --
 -- STATUS: REVIEW ONLY
--- DO NOT RUN WITHOUT EXPLICIT APPROVAL
+-- DO NOT RUN WITHOUT EXPLICIT FOUNDER APPROVAL
 --
 -- Scope:
 --   - Create the verified Production-core videos schema.
 --   - Preserve existing Media Library objects.
 --   - Preserve rls_auto_enable event trigger.
 --   - Give authenticated users SELECT only.
+--   - Give service_role SELECT, INSERT, UPDATE and DELETE only.
 --   - Do not implement Cloudflare Stage 1 here.
 -- ============================================================
 
@@ -29,7 +30,10 @@ BEGIN
         RAISE EXCEPTION
             'ABORT: execution role must be postgres.';
     END IF;
-
+    IF NOT has_schema_privilege(current_user, 'public', 'CREATE') THEN
+        RAISE EXCEPTION
+            'ABORT: missing CREATE on public schema.';
+    END IF;
     IF to_regclass('public.videos') IS NOT NULL THEN
         RAISE EXCEPTION
             'ABORT: public.videos already exists. Inspect it first.';
@@ -176,23 +180,27 @@ USING (
 -- ------------------------------------------------------------
 -- 6. EXPLICIT TABLE PRIVILEGES
 -- ------------------------------------------------------------
--- Remove privileges inherited from applicable default ACLs.
+-- Remove direct table privileges from PUBLIC and application roles.
 -- The table owner retains ownership privileges.
 
 REVOKE ALL PRIVILEGES
 ON TABLE public.videos
 FROM PUBLIC, anon, authenticated, service_role;
 
--- Only authenticated SELECT is granted.
+-- Authenticated users receive SELECT only.
 -- Row ownership is enforced by videos_select_own.
-
 GRANT SELECT
 ON TABLE public.videos
 TO authenticated;
 
--- No anon SELECT.
--- No authenticated INSERT, UPDATE or DELETE.
--- No service_role table access in this baseline.
+-- Trusted backend workflows receive explicit DML privileges only.
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON TABLE public.videos
+TO service_role;
+
+-- anon receives no table privileges.
+-- authenticated receives no INSERT, UPDATE or DELETE.
+-- service_role receives no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN.
 
 -- ------------------------------------------------------------
 -- 7. FUNCTION EXECUTION PRIVILEGES
