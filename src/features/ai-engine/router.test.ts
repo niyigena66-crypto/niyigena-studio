@@ -143,7 +143,41 @@ describe('AIProviderRouter', () => {
     await expect(
       router.generate(options)
     ).rejects.toThrow('unknown outcome');
-
     expect(second.generate).not.toHaveBeenCalled();
+  });
+
+  it('returns the last failure when all compatible providers fail', async () => {
+    
+  
+    const router = new AIProviderRouter();
+
+    const first = createProvider(
+      'Provider A',
+      vi.fn().mockResolvedValue({
+        success: false,
+        providerName: 'Provider A',
+        error: 'First provider failed',
+      })
+    );
+
+    const second = createProvider(
+      'Provider B',
+      vi.fn().mockResolvedValue({
+        success: false,
+        providerName: 'Provider B',
+        error: 'Second provider failed',
+      })
+    );
+
+    router.register(first);
+    router.register(second);
+
+    const result = await router.generate(options);
+
+    expect(first.generate).toHaveBeenCalledTimes(1);
+    expect(second.generate).toHaveBeenCalledTimes(1);
+    expect(result.success).toBe(false);
+    expect(result.providerName).toBe('Provider B');
+    expect(result.error).toBe('Second provider failed');
   });
 });
